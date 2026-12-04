@@ -1,1 +1,105 @@
-#CSM-2023-27-Batch-B01
+# Sentinel: Secure AI Gateway for Enterprises
+
+Sentinel is a privacy-preserving, role-aware AI gateway that detects and masks sensitive data before it leaves the company boundary, enforces role-based access control during RAG retrieval, and routes requests across small, medium, and large LLM tiers.
+
+## Repository Layout
+
+- `frontend/` — React + Vite + Tailwind CSS client (maps to `client/` in `PROJECT_SPEC.md`)
+- `backend/` — Node.js + Express ES-module gateway (maps to `server/` in `PROJECT_SPEC.md`)
+- `sidecar/` — Python FastAPI stateless sidecar for parsing, OCR, chunking, and detection
+- `data/` — Synthetic company documents and evaluation datasets
+- `scripts/` — Setup, seed, ingestion, router training, and evaluation scripts
+- `space/` — Hugging Face Space Dockerfile and server files for the self-hosted small model
+
+## Prerequisites
+
+- Node.js `>=22.12.0 <23.0.0`
+- Python `3.11` or `3.12` (tested locally on `3.13.2` as well)
+- MongoDB Atlas free cluster (or local MongoDB)
+- Qdrant Cloud free cluster (or local Qdrant via Docker)
+
+## Local Setup & Run Steps
+
+### 1. Backend (`backend/`)
+
+```bash
+cd backend
+cp .env.example .env   # Fill in MONGODB_URI, QDRANT_URL, QDRANT_API_KEY, etc.
+npm install
+npm run dev
+```
+
+Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness).
+
+### 2. Python Sidecar (`sidecar/`)
+
+```bash
+cd sidecar
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Runs on `http://localhost:8000` (`GET /health`).
+
+### 3. Frontend (`frontend/`)
+
+```bash
+cd frontend
+cp .env.example .env   # VITE_API_URL=http://localhost:4000
+npm install
+npm run dev
+```
+
+Runs on `http://localhost:5173` and defaults to `/status`.
+
+### Root Convenience Scripts
+
+From the repo root:
+
+- `npm run dev:backend`
+- `npm run dev:frontend`
+- `npm run dev:sidecar`
+- `npm run test:backend`
+- `npm run test:sidecar`
+- `npm run lint:backend`
+- `npm run lint:frontend`
+- `npm run build:frontend`
+
+## Deploy
+
+### Frontend on Vercel
+
+- **Root Directory:** `frontend`
+- **Framework Preset:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Routing:** Configured via `frontend/vercel.json`
+- **Environment Variables:**
+  - `VITE_API_URL` = your deployed Render backend URL (for example `https://sentinel-backend.onrender.com`)
+
+### Backend & Sidecar on Render
+
+Use `render.yaml` (Render Blueprint) in the repo root, or configure two Web Services using Render's native runtimes:
+
+1. **Backend (`sentinel-backend`)**
+   - **Runtime:** Node
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm ci`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+   - **Environment Variables:** `NODE_ENV=production`, `CLIENT_ORIGIN` (comma-separated Vercel URLs, no `*`), `MONGODB_URI`, `JWT_SECRET`, `VAULT_MASTER_KEY`, `GEMINI_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, `SIDECAR_URL` (your Render sidecar URL), `LLM_MODE=mock` (or `live` later), `EMBED_QUERY_MASKED=true`, `SHADOW_RETRIEVAL=true`, `LOG_LEVEL=info`, plus optional `HF_SPACE_URL`, `HF_SPACE_TOKEN`, `HF_TOKEN`, `OPENAI_API_KEY`, `MODEL_SMALL`, `MODEL_MEDIUM`, `MODEL_LARGE`.
+
+2. **Sidecar (`sentinel-sidecar`)**
+   - **Runtime:** Python (`sidecar/.python-version` pins `3.12.8`)
+   - **Root Directory:** `sidecar`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Health Check Path:** `/health`
+   - **Environment Variables:** `ENV=production`, `LOG_LEVEL=INFO`, `DETECT_MODE=full`

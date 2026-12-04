@@ -1,0 +1,32 @@
+{
+  "tiers": {
+    "small": {
+      "id": "self-hosted/small-instruct-placeholder",
+      "provider": "hfSpace",
+      "description": "Self-hosted 1B-3B quantized instruct model on Hugging Face Space",
+      "inputPricePer1M": 0,
+      "outputPricePer1M": 0,
+      "maxTokens": 1024
+    },
+    "medium": {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "description": "Gemini medium tier for moderate complexity tasks",
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.6,
+      "maxTokens": 2048
+    },
+    "large": {
+      "id": "gemini-3.7-flash",
+      "provider": "gemini",
+      "description": "Gemini large tier for complex analysis and planning",
+      "inputPricePer1M": 0.75,
+      "outputPricePer1M": 3.75,
+      "maxTokens": 4096
+    }
+  },
+  "embedding": {
+    "id": "gemini-embedding-001",
+    "dimensions": 768
+  }
+}

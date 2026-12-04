@@ -1,0 +1,68 @@
+services:
+  - type: web
+    name: sentinel-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: VAULT_MASTER_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: SIDECAR_URL
+        sync: false
+      - key: HF_SPACE_URL
+        sync: false
+      - key: HF_SPACE_TOKEN
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: LLM_MODE
+        sync: false
+      - key: EMBED_QUERY_MASKED
+        sync: false
+      - key: SHADOW_RETRIEVAL
+        sync: false
+      - key: MODEL_SMALL
+        sync: false
+      - key: MODEL_MEDIUM
+        sync: false
+      - key: MODEL_LARGE
+        sync: false
+      - key: LOG_LEVEL
+        sync: false
+
+  - type: web
+    name: sentinel-sidecar
+    runtime: python
+    rootDir: sidecar
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: PORT
+        sync: false
+      - key: LOG_LEVEL
+        sync: false
+      - key: DETECT_MODE
+        sync: false

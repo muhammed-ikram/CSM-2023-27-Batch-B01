@@ -1,0 +1,15 @@
+{
+  "name": "sentinel-monorepo",
+  "private": true,
+  "description": "Sentinel: Secure AI Gateway for Enterprises",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:sidecar": "sidecar\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir sidecar --host 0.0.0.0 --port 8000 --reload",
+    "test:backend": "npm --prefix backend test",
+    "test:sidecar": "sidecar\\.venv\\Scripts\\python.exe -m pytest -c sidecar\\pytest.ini sidecar\\tests",
+    "lint:backend": "npm --prefix backend run lint",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}

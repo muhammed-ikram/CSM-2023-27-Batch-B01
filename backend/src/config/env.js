@@ -1,0 +1,132 @@
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+import { z } from 'zod';
+
+const booleanString = z
+  .union([z.boolean(), z.string()])
+  .transform((val) => {
+    if (typeof val === 'boolean') return val;
+    const normalized = val.trim().toLowerCase();
+    if (normalized === 'true' || normalized === '1') return true;
+    if (normalized === 'false' || normalized === '0') return false;
+    return val;
+  })
+  .pipe(z.boolean());
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+    MONGODB_URI: z.string().optional().default(''),
+    JWT_SECRET: z.string().optional().default(''),
+    VAULT_MASTER_KEY: z.string().optional().default(''),
+    GEMINI_API_KEY: z.string().optional().default(''),
+    QDRANT_URL: z.string().optional().default(''),
+    QDRANT_API_KEY: z.string().optional().default(''),
+    SIDECAR_URL: z.string().url().default('http://127.0.0.1:8000'),
+    HF_SPACE_URL: z.string().optional().default(''),
+    HF_SPACE_TOKEN: z.string().optional().default(''),
+    HF_TOKEN: z.string().optional().default(''),
+    OPENAI_API_KEY: z.string().optional().default(''),
+    LLM_MODE: z.enum(['mock', 'live']).default('mock'),
+    EMBED_QUERY_MASKED: booleanString.default(true),
+    SHADOW_RETRIEVAL: booleanString.default(true),
+    MODEL_SMALL: z.string().optional().default(''),
+    MODEL_MEDIUM: z.string().optional().default(''),
+    MODEL_LARGE: z.string().optional().default(''),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    const origins = data.CLIENT_ORIGIN.split(',')
+      .map((o) => o.trim())
+      .filter(Boolean);
+
+    if (data.NODE_ENV === 'production') {
+      if (origins.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['CLIENT_ORIGIN'],
+          message: 'CLIENT_ORIGIN is required in production.',
+        });
+      }
+      if (origins.some((o) => o === '*')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['CLIENT_ORIGIN'],
+          message: 'Wildcard (*) is not allowed in CLIENT_ORIGIN in production.',
+        });
+      }
+      if (!data.MONGODB_URI) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['MONGODB_URI'],
+          message: 'MONGODB_URI is required in production.',
+        });
+      }
+      if (data.JWT_SECRET.length < 32) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['JWT_SECRET'],
+          message: 'JWT_SECRET must be at least 32 characters in production.',
+        });
+      }
+      if (!data.VAULT_MASTER_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['VAULT_MASTER_KEY'],
+          message: 'VAULT_MASTER_KEY is required in production.',
+        });
+      }
+    }
+  });
+
+/**
+ * Load backend/.env in development only, then validate and parse environment variables.
+ * @param {NodeJS.ProcessEnv} [rawEnv]
+ */
+export function loadEnv(rawEnv = process.env) {
+  const isVitest = Boolean(rawEnv.VITEST);
+  const nodeEnv = rawEnv.NODE_ENV || (isVitest ? 'test' : 'development');
+  if (nodeEnv === 'development' && rawEnv === process.env) {
+    const envPath = fileURLToPath(new URL('../../.env', import.meta.url));
+    dotenv.config({ path: envPath });
+  }
+
+  const parsed = envSchema.safeParse(rawEnv);
+  if (!parsed.success) {
+    const details = parsed.error.issues
+      .map((issue) => `  - ${issue.path.join('.') || 'env'}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Invalid environment configuration:\n${details}`);
+  }
+
+  const data = parsed.data;
+  const defaultLogLevel =
+    data.NODE_ENV === 'production' ? 'info' : data.NODE_ENV === 'test' ? 'silent' : 'debug';
+
+  return {
+    ...data,
+    LOG_LEVEL: data.LOG_LEVEL ?? defaultLogLevel,
+    ALLOWED_ORIGINS: data.CLIENT_ORIGIN.split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    isProduction: data.NODE_ENV === 'production',
+    isDevelopment: data.NODE_ENV === 'development',
+    isTest: data.NODE_ENV === 'test',
+  };
+}
+
+let cachedEnv;
+
+/**
+ * Get the validated environment configuration (cached after first load).
+ */
+export function getEnv() {
+  if (!cachedEnv) {
+    cachedEnv = loadEnv();
+  }
+  return cachedEnv;
+}
