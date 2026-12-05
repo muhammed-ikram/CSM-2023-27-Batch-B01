@@ -21,6 +21,10 @@ const envSchema = z
     MONGODB_URI: z.string().optional().default(''),
     JWT_SECRET: z.string().optional().default(''),
     VAULT_MASTER_KEY: z.string().optional().default(''),
+    VAULT_TTL_HOURS: z.preprocess(
+      (v) => (v === '' || v === undefined ? undefined : v),
+      z.coerce.number().positive().max(8760).default(24)
+    ),
     GEMINI_API_KEY: z.string().optional().default(''),
     QDRANT_URL: z.string().optional().default(''),
     QDRANT_API_KEY: z.string().optional().default(''),
@@ -35,9 +39,7 @@ const envSchema = z
     MODEL_SMALL: z.string().optional().default(''),
     MODEL_MEDIUM: z.string().optional().default(''),
     MODEL_LARGE: z.string().optional().default(''),
-    LOG_LEVEL: z
-      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
-      .optional(),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
   })
   .superRefine((data, ctx) => {
     const origins = data.CLIENT_ORIGIN.split(',')

@@ -49,3 +49,37 @@
 - Manual steps the person still has to do:
   - Run the manual `Invoke-RestMethod` check against `http://localhost:8000/detect` if desired.
   - Commit Phase 1 changes (`git add -A && git commit -m "Phase 1: detection sidecar"`).
+
+## Phase 2: Masking and vault (server)
+- Status: done
+- What was built (all under `backend/`):
+  - `src/config/entityTypes.js` (the 15 `ENTITY_TYPES` from Phase 1; any `/^[A-Z][A-Z_]*$/` dictionary type is also accepted).
+  - Models: `src/models/{session,vaultEntry,auditLog}.js`. `vault_entries` has unique (sessionId, placeholder), unique (sessionId, type, valueHmac) and a TTL index on `expiresAt` (`expireAfterSeconds: 0`). `sessions` also has a TTL index and its expiry is pushed forward with every new entry. `audit_logs` is append-only (pre hooks throw for every update/delete query op, document op, re-save and non-insert bulkWrite).
+  - `src/services/vault/`: `crypto.js` (master key validation, HKDF-SHA-256 subkeys with separate info labels, AES-256-GCM with random 12-byte IV, 16-byte tag, AAD = sessionId + NUL + placeholder, HMAC-SHA-256), `normalize.js` (per-type rules), `vaultService.js` (atomic counters via `findOneAndUpdate` + `$inc`, duplicate-key race handling), `audit.js` (create + read helpers), `index.js` (`createVaultStack`, `initVault`, default `maskText`/`demaskText`), `errors.js`.
+  - `src/services/masking/`: `placeholder.js` (shared regex + escaping), `maskService.js`, `demaskService.js`.
+  - `VAULT_TTL_HOURS` (default 24, validated in `env.js`, added to `.env.example`). `src/index.js` calls `initVault()` so an invalid `VAULT_MASTER_KEY` stops startup with a message that never contains the key.
+  - `scripts/verify-phase2.js`, `scripts/demo-phase2.js`, `scripts/lib/{memoryDb,entities}.js`; tests in `tests/{vaultCrypto,masking,demask}.test.js`.
+- Placeholder format: `<TYPE_N>` (regex `<([A-Z][A-Z_]*)_([1-9][0-9]*)>`), N counted per type per session starting at 1.
+- Escaping scheme: literal `<` + zero or more `\` + `TYPE_N>` in user text gets one extra backslash after `<` (`<PERSON_1>` becomes `<\PERSON_1>`, `<\PERSON_1>` becomes `<\\PERSON_1>`). Demask removes exactly one backslash in the same single pass. Exactly reversible.
+- Overlap rule: sort by start asc, end desc, type asc; keep an entity only if it starts at or after the end of the last kept one; others are dropped (reported in `droppedEntities`). Adjacent entities are kept. Malformed entities (bad type, non-integer or out-of-range offsets) throw.
+- Offsets are Unicode code points (what the Python sidecar returns), not UTF-16 units.
+- How to run and verify:
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase2`
+  - `npm.cmd --prefix backend run demo:phase2`
+  - `npm.cmd --prefix backend run lint`
+- Tests: 67 / 0 (backend Vitest, incl. 8 earlier) + 13 / 0 checks (`verify:phase2`)
+- Deviations from spec:
+  - Spec section 12 lists no `counters`/`expiresAt` on sessions or `sessionId` on audit_logs; added as requested for Phase 2.
+  - Vault `origin` returned for a repeated value is the origin of the first writer (kept in the vault).
+  - The stored plaintext is the first-seen form of a value; a later differently-cased or spaced form shares the placeholder and reveals the first-seen form.
+  - `demaskText` returns an object `{ text, revealed, redacted, masked, unknown }` and requires an `actor`. The audit write happens before text is returned; if it fails the call throws (fail closed).
+  - Phase 1 `PHASES.md` says no resolver means restore everything; per the Phase 2 request it now throws unless `unsafeRestoreAll: true`.
+- Known issues and open questions:
+  - If many callers race to mask the same new value, losers may leave gaps in numbering (a best-effort rollback reduces but cannot remove this). Distinct values are gap-free.
+  - Direct writes through the raw MongoDB driver (`connection.collection(...)`) bypass Mongoose schema hooks, so audit append-only is enforced at the application layer only. A DB-level role restriction would be needed in production.
+  - Not verified against Atlas: tests use mongodb-memory-server only.
+- Manual steps the person still has to do:
+  - Replace `VAULT_MASTER_KEY` in `backend/.env` (current value is not a valid 32-byte key; the server will refuse to start). Generate one: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+  - Tests and scripts need local sockets (mongodb-memory-server downloads a mongod binary on first run).
+  - Commit Phase 2 changes.

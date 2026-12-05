@@ -11,6 +11,17 @@ describe('Environment validation', () => {
     expect(env.isProduction).toBe(false);
   });
 
+  it('validates VAULT_TTL_HOURS (default 24, rejects zero, negative and junk)', () => {
+    expect(loadEnv({ NODE_ENV: 'development' }).VAULT_TTL_HOURS).toBe(24);
+    expect(loadEnv({ NODE_ENV: 'development', VAULT_TTL_HOURS: '' }).VAULT_TTL_HOURS).toBe(24);
+    expect(loadEnv({ NODE_ENV: 'development', VAULT_TTL_HOURS: '6' }).VAULT_TTL_HOURS).toBe(6);
+    for (const bad of ['0', '-1', 'abc', '99999']) {
+      expect(() => loadEnv({ NODE_ENV: 'development', VAULT_TTL_HOURS: bad })).toThrow(
+        /VAULT_TTL_HOURS/
+      );
+    }
+  });
+
   it('parses comma-separated CLIENT_ORIGIN values', () => {
     const env = loadEnv({
       NODE_ENV: 'development',

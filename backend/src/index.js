@@ -1,9 +1,11 @@
 import { getEnv } from './config/env.js';
 import { logger } from './config/logger.js';
 import { connectMongo, disconnectMongo } from './services/db.js';
+import { initVault } from './services/vault/index.js';
 import { createApp } from './app.js';
 
 const env = getEnv();
+initVault(); // fail fast on an invalid VAULT_MASTER_KEY (the error never contains the key)
 const app = createApp({ env });
 
 let server;

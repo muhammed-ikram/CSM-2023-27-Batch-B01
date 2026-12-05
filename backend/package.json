@@ -10,6 +10,8 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "test": "vitest run --pool=forks",
+    "verify:phase2": "node scripts/verify-phase2.js",
+    "demo:phase2": "node scripts/demo-phase2.js",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
@@ -35,6 +37,7 @@
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
+    "mongodb-memory-server": "11.4.0",
     "prettier": "^3.10.2",
     "supertest": "^7.3.2",
     "vitest": "^3.2.4"
