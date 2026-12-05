@@ -5,3 +5,5 @@ pydantic-settings==2.7.1
 python-dotenv==1.0.1
 httpx==0.28.1
 pytest==8.3.4
+presidio-analyzer==2.2.357
+spacy==3.8.11

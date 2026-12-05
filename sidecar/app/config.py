@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     port: int = Field(default=8000, alias="PORT")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     detect_mode: str = Field(default="full", alias="DETECT_MODE")
+    max_text_length: int = Field(default=50000, alias="MAX_TEXT_LENGTH")
+    confidence_threshold: float = Field(default=0.5, alias="CONFIDENCE_THRESHOLD")
+    employee_id_pattern: str = Field(
+        default=r"(?<![A-Z0-9])(?:EMP|NTS)[-_]?\d{4,6}(?![A-Z0-9])",
+        alias="EMPLOYEE_ID_PATTERN",
+    )
 
     model_config = {"extra": "ignore", "populate_by_name": True}
 
