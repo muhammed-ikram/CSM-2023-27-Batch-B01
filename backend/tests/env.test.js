@@ -30,6 +30,40 @@ describe('Environment validation', () => {
     expect(env.ALLOWED_ORIGINS).toEqual(['https://app.example.com', 'https://preview.example.com']);
   });
 
+  it('validates Phase 3 auth, rate-limit, policy-cache and seed env vars', () => {
+    const def = loadEnv({ NODE_ENV: 'development' });
+    expect(def.JWT_EXPIRES_IN).toBe('8h');
+    expect(def.BCRYPT_ROUNDS).toBe(12);
+    expect(def.LOGIN_RATE_LIMIT_MAX).toBe(10);
+    expect(def.LOGIN_RATE_LIMIT_WINDOW_MINUTES).toBe(15);
+    expect(def.POLICY_CACHE_TTL_SECONDS).toBe(30);
+    expect(def.ALLOW_SEED).toBe(false);
+
+    const custom = loadEnv({
+      NODE_ENV: 'development',
+      JWT_EXPIRES_IN: '2h',
+      BCRYPT_ROUNDS: '4',
+      LOGIN_RATE_LIMIT_MAX: '5',
+      LOGIN_RATE_LIMIT_WINDOW_MINUTES: '10',
+      POLICY_CACHE_TTL_SECONDS: '60',
+      ALLOW_SEED: 'true',
+    });
+    expect(custom.JWT_EXPIRES_IN).toBe('2h');
+    expect(custom.BCRYPT_ROUNDS).toBe(4);
+    expect(custom.LOGIN_RATE_LIMIT_MAX).toBe(5);
+    expect(custom.LOGIN_RATE_LIMIT_WINDOW_MINUTES).toBe(10);
+    expect(custom.POLICY_CACHE_TTL_SECONDS).toBe(60);
+    expect(custom.ALLOW_SEED).toBe(true);
+
+    expect(() => loadEnv({ NODE_ENV: 'development', BCRYPT_ROUNDS: '2' })).toThrow(/BCRYPT_ROUNDS/);
+    expect(() => loadEnv({ NODE_ENV: 'development', LOGIN_RATE_LIMIT_MAX: '0' })).toThrow(
+      /LOGIN_RATE_LIMIT_MAX/
+    );
+    expect(() => loadEnv({ NODE_ENV: 'development', POLICY_CACHE_TTL_SECONDS: '-5' })).toThrow(
+      /POLICY_CACHE_TTL_SECONDS/
+    );
+  });
+
   it('rejects wildcard CORS and missing secrets in production', () => {
     expect(() =>
       loadEnv({

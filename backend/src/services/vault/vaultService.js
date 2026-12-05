@@ -95,8 +95,9 @@ export function createVaultService({ crypto, ttlHours, logger, now = () => new D
     /**
      * Return the existing placeholder for this normalized value or create one.
      * Safe under concurrency: unique indexes decide the winner, losers re-read it.
+     * When an existing value is masked again with a new origin, that origin is added with $addToSet.
      * @param {{ sessionId: string, type: string, value: string, origin: string }} input
-     * @returns {Promise<{ placeholder: string, type: string, origin: string, created: boolean }>}
+     * @returns {Promise<{ placeholder: string, type: string, origin: string, origins: string[], created: boolean }>}
      */
     async getOrCreatePlaceholder({ sessionId, type, value, origin }) {
       assertSessionId(sessionId);
@@ -109,7 +110,18 @@ export function createVaultService({ crypto, ttlHours, logger, now = () => new D
       const valueHmac = crypto.hmac(type, value);
       const existing = await findLiveByHmac(sessionId, type, valueHmac);
       if (existing) {
-        return { placeholder: existing.placeholder, type, origin: existing.origin, created: false };
+        let origins = Array.isArray(existing.origins) ? existing.origins : [];
+        if (!origins.includes(origin)) {
+          await VaultEntry.updateOne({ _id: existing._id }, { $addToSet: { origins: origin } });
+          origins = [...origins, origin];
+        }
+        return {
+          placeholder: existing.placeholder,
+          type,
+          origin: origins[0] ?? origin,
+          origins,
+          created: false,
+        };
       }
       // An expired entry may still be waiting for the TTL sweeper and would block the unique index.
       await VaultEntry.deleteMany({ sessionId, type, valueHmac, expiresAt: { $lte: now() } });
@@ -125,21 +137,32 @@ export function createVaultService({ crypto, ttlHours, logger, now = () => new D
             type,
             valueEncrypted: crypto.encrypt({ sessionId, placeholder, plaintext: value }),
             valueHmac,
-            origin,
+            origins: [origin],
             createdAt,
             expiresAt: new Date(createdAt.getTime() + ttlMs),
           });
-          return { placeholder, type, origin, created: true };
+          return { placeholder, type, origin, origins: [origin], created: true };
         } catch (err) {
           if (!isDuplicateKey(err)) throw err;
           const winner = await findLiveByHmac(sessionId, type, valueHmac);
           if (winner) {
             await releaseNumber(sessionId, type, n);
+            let origins = Array.isArray(winner.origins) ? winner.origins : [];
+            if (!origins.includes(origin)) {
+              await VaultEntry.updateOne({ _id: winner._id }, { $addToSet: { origins: origin } });
+              origins = [...origins, origin];
+            }
             logger.debug(
               { sessionId, type },
               'vault duplicate-key race resolved by re-reading winner'
             );
-            return { placeholder: winner.placeholder, type, origin: winner.origin, created: false };
+            return {
+              placeholder: winner.placeholder,
+              type,
+              origin: origins[0] ?? origin,
+              origins,
+              created: false,
+            };
           }
           logger.warn({ sessionId, type, attempt }, 'vault placeholder collision; retrying');
         }

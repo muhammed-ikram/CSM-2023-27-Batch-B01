@@ -72,8 +72,12 @@ const doc = await mongoose.connection
 out(JSON.stringify(doc, null, 2));
 
 // Example resolvers (Phase 3 will plug the real policy in here).
-const restrictive = ({ type, origin }) =>
-  origin === 'user_input' && type === 'PERSON' ? 'reveal' : type === 'AMOUNT' ? 'mask' : 'redact';
+const restrictive = ({ type, origins }) =>
+  origins.includes('user_input') && type === 'PERSON'
+    ? 'reveal'
+    : type === 'AMOUNT'
+      ? 'mask'
+      : 'redact';
 const permissive = ({ type }) => (type === 'PAN' ? 'redact' : 'reveal');
 
 const a = await stack.demaskText({

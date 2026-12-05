@@ -222,7 +222,7 @@ describe('placeholder assignment', () => {
     ).toBe(20);
   });
 
-  it('stores and returns the origin of the first writer', async () => {
+  it('stores origins as a unique set via $addToSet when masked again with a new origin', async () => {
     const mask = (origin) =>
       s.maskText({
         text: 'Priya',
@@ -234,8 +234,9 @@ describe('placeholder assignment', () => {
     expect(first.placeholders[0].origin).toBe('retrieved');
     const second = await mask('user_input');
     expect(second.placeholders[0].origin).toBe('retrieved');
+    await mask('retrieved');
     const doc = await mongoose.connection.collection('vault_entries').findOne({ sessionId: 'O' });
-    expect(doc.origin).toBe('retrieved');
+    expect(doc.origins).toEqual(['retrieved', 'user_input']);
   });
 });
 

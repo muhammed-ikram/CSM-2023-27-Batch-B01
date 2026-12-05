@@ -4,17 +4,23 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import pinoHttp from 'pino-http';
 import { getEnv } from './config/env.js';
-import { logger } from './config/logger.js';
+import { logger as defaultLogger } from './config/logger.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import { createAuthenticateMiddleware } from './middleware/auth.js';
 import { createHealthRouter } from './routes/health.js';
+import { createAuthRouter } from './routes/auth.js';
+import { createAdminRouter } from './routes/admin.js';
+import { getActivePolicy, updatePolicy } from './services/policy/index.js';
 
 /**
  * Build and configure the Express application.
- * @param {{ healthDeps?: Parameters<typeof createHealthRouter>[0], env?: ReturnType<typeof getEnv> }} [options]
+ * @param {{ healthDeps?: Parameters<typeof createHealthRouter>[0], env?: ReturnType<typeof getEnv>, logger?: import('pino').Logger, policyService?: { getActivePolicy: typeof getActivePolicy, updatePolicy: typeof updatePolicy }, audit?: typeof import('./services/vault/audit.js').createAuditEntry }} [options]
  */
 export function createApp(options = {}) {
   const env = options.env || getEnv();
+  const logger = options.logger || defaultLogger;
+  const policyService = options.policyService || { getActivePolicy, updatePolicy };
   const app = express();
 
   // Running behind Render / Vercel reverse proxies
@@ -49,12 +55,13 @@ export function createApp(options = {}) {
         if (allowlist.includes(origin)) {
           return callback(null, true);
         }
-        const err = new Error(`Origin ${origin} is not allowed by CORS`);
-        err.statusCode = 403;
-        err.code = 'CORS_NOT_ALLOWED';
-        return callback(err);
+        // Disallowed origin: omit CORS allow headers cleanly
+        return callback(null, false);
       },
-      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      credentials: false,
+      optionsSuccessStatus: 204,
     })
   );
 
@@ -74,7 +81,29 @@ export function createApp(options = {}) {
   // Note: Do not add response compression middleware to SSE (text/event-stream) routes.
   app.use(express.json({ limit: '1mb' }));
 
+  const authenticate = createAuthenticateMiddleware({
+    env,
+    getActivePolicy: policyService.getActivePolicy,
+  });
+
   app.use('/api', createHealthRouter(options.healthDeps));
+  app.use(
+    '/api/auth',
+    createAuthRouter({
+      env,
+      authenticate,
+      audit: options.audit,
+      logger,
+    })
+  );
+  app.use(
+    '/api/admin',
+    createAdminRouter({
+      authenticate,
+      getActivePolicy: policyService.getActivePolicy,
+      updatePolicy: policyService.updatePolicy,
+    })
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

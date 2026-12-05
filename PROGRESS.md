@@ -83,3 +83,34 @@
   - Replace `VAULT_MASTER_KEY` in `backend/.env` (current value is not a valid 32-byte key; the server will refuse to start). Generate one: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
   - Tests and scripts need local sockets (mongodb-memory-server downloads a mongod binary on first run).
   - Commit Phase 2 changes.
+
+## Phase 3: Auth, roles and policy (server)
+- Status: done
+- What was built (all under `backend/`, plus root `scripts/seed.js`, `README.md`, and `PROGRESS.md`):
+  - **Phase 2 follow-up (`origins` set):** `vault_entries.origins` changed from a single string to a unique array of origins (`$addToSet` on repeated mask with a new origin); `demaskText` resolver now receives `{ placeholder, type, origins }`; `maskText` keeps its return shape; Phase 2 tests, `verify-phase2.js` check 10, and `demo-phase2.js` updated.
+  - **Dependencies:** pinned `bcrypt` (native build succeeded on Windows) and `jsonwebtoken`.
+  - **Config & Models:** `src/config/policyDefaults.js` (roles, departments, classification levels, default active policy reading tier provider/model IDs from `config/models.json`), `src/models/user.js` (`passwordHash` hidden by default and stripped from `toJSON`/`toObject`), `src/models/policy.js`, `src/models/dictionaryTerm.js` (unique index on `termLower` + `type`).
+  - **Policy Service (`src/services/policy/`):** in-memory cache with immediate invalidation on `updatePolicy` + configurable safety TTL (`POLICY_CACHE_TTL_SECONDS`, default 30s), `getActivePolicy`, `getClearance`, `getRetrievalScope`, `buildQdrantFilter`, `getEntityAction`, `createDemaskResolver` (with own-input rule for `user_input` / `attachment`), strict zod validation (including admin lockout guard), and audited `updatePolicy` (`action: policy.update` with `actorId` and `changedPaths`).
+  - **Auth & CORS:** `src/services/auth/authService.js` (bcrypt with dummy hash comparison on unknown email, HS256-only JWT with `sub`/`iat`/`exp`, `auth.login` and `auth.login_failed` with 16-char SHA-256 email hash only), `src/middleware/auth.js` (`authenticate` loads user from DB on every request, `requireRole`), `src/routes/auth.js` (`POST /api/auth/login` with dedicated rate limiter returning 429 + `Retry-After`, `GET /api/auth/me`), and `src/app.js` CORS configured for `Authorization` preflight.
+  - **Admin & Dictionary:** `src/services/dictionary/dictionaryService.js` (including `getActiveDictionaryTerms()` in sidecar `/detect` format) and `src/routes/admin.js` (`GET/PUT /api/admin/policy`, `GET/POST/DELETE /api/admin/dictionary`, all guarded by `admin` role).
+  - **Seed Script:** `src/services/seed/seedService.js`, `backend/scripts/seed.js`, and root `scripts/seed.js` thin wrapper. Idempotent, supports `--reset-policy`, seeds default policy and 7 demo users, refuses in production unless `ALLOW_SEED=true` and `SEED_PASSWORD` >= 12 chars.
+  - **Tests & Scripts:** `tests/{policy,auth,admin,seed}.test.js`, updated `tests/{env,masking,demask}.test.js`, `scripts/verify-phase3.js` (15 checks), `scripts/demo-phase3.js`.
+- How to run and verify:
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase2`
+  - `npm.cmd --prefix backend run verify:phase3`
+  - `npm.cmd --prefix backend run demo:phase3`
+  - `npm.cmd --prefix backend run lint`
+  - `npm.cmd --prefix backend run seed`
+- Tests: 87 / 0 (backend Vitest across 10 files) + 15 / 0 checks (`verify:phase3`) + 13 / 0 checks (`verify:phase2`)
+- Deviations from spec:
+  - `vault_entries.origin` was upgraded to `origins: string[]` (`$addToSet`) per Phase 3 Step 1 so an entity seen in both retrieved chunks and user input retains all origins for the own-input rule.
+  - `policies` includes `key: 'active'`, `version`, `updatedAt`, `updatedBy`, `classificationLevels`, `departments`, and `defaultAction` (fail-closed `'mask'`) beyond the high-level summary in spec section 12.
+  - `dictionary_terms` stores `termLower` alongside `term` to enforce case-insensitive uniqueness on `(termLower, type)` cleanly across MongoDB collations.
+  - CORS sets `credentials: false` because tokens are delivered exclusively via `Authorization: Bearer` headers (no cookies).
+- Known issues and open questions:
+  - Not verified against MongoDB Atlas directly (all automated tests and scripts run against `mongodb-memory-server`).
+- Manual steps the person still has to do:
+  - Ensure `JWT_SECRET` (and a valid 32-byte base64 `VAULT_MASTER_KEY`) and `MONGODB_URI` are set in `backend/.env`.
+  - Run `npm.cmd --prefix backend run seed`, start the backend, and run the PowerShell `Invoke-RestMethod` checks.
+  - Review changes and commit manually (`git add -A && git commit -m "Phase 3: auth, roles and policy"`).

@@ -21,7 +21,7 @@ export function createDemaskService({ vault, audit, logger }) {
    *   (never values). The audit write happens before the text is returned; if it fails, the call
    *   throws and no plaintext is released.
    *
-   * @param {{ text: string, sessionId: string, resolver?: (info: { placeholder: string, type: string, origin: string }) => 'reveal' | 'mask' | 'redact' | Promise<'reveal' | 'mask' | 'redact'>, actor: string, unsafeRestoreAll?: boolean, traceId?: string }} input
+   * @param {{ text: string, sessionId: string, resolver?: (info: { placeholder: string, type: string, origins: string[] }) => 'reveal' | 'mask' | 'redact' | Promise<'reveal' | 'mask' | 'redact'>, actor: string, unsafeRestoreAll?: boolean, traceId?: string }} input
    * @returns {Promise<{ text: string, revealed: string[], redacted: string[], masked: string[], unknown: string[] }>}
    */
   async function demaskText({
@@ -57,7 +57,7 @@ export function createDemaskService({ vault, audit, logger }) {
       const entry = entries.get(placeholder);
       if (!entry) continue;
       const decision = resolver
-        ? await resolver({ placeholder, type: entry.type, origin: entry.origin })
+        ? await resolver({ placeholder, type: entry.type, origins: [...entry.origins] })
         : 'reveal';
       if (!DECISIONS.has(decision)) {
         throw new DemaskPolicyError('resolver must return reveal, mask or redact');

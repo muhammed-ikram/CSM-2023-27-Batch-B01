@@ -24,12 +24,20 @@ Sentinel is a privacy-preserving, role-aware AI gateway that detects and masks s
 
 ```bash
 cd backend
-cp .env.example .env   # Fill in MONGODB_URI, QDRANT_URL, QDRANT_API_KEY, etc.
+cp .env.example .env   # Fill in MONGODB_URI, JWT_SECRET, VAULT_MASTER_KEY, QDRANT_URL, QDRANT_API_KEY, etc.
 npm install
+npm run seed           # Idempotently seeds default active policy + 7 demo users (add -- --reset-policy to restore defaults)
 npm run dev
 ```
 
-Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness).
+Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness, `POST /api/auth/login`, `GET /api/auth/me`, `GET/PUT /api/admin/policy`, `GET/POST/DELETE /api/admin/dictionary`).
+
+Additional Phase 3 backend environment variables (see `backend/.env.example`):
+- `JWT_EXPIRES_IN` (default `8h`)
+- `BCRYPT_ROUNDS` (default `12`; tests may use `4`)
+- `LOGIN_RATE_LIMIT_MAX` (default `10`) and `LOGIN_RATE_LIMIT_WINDOW_MINUTES` (default `15`)
+- `POLICY_CACHE_TTL_SECONDS` (default `30`)
+- `SEED_PASSWORD` and `ALLOW_SEED` (in production, seeding refuses unless `ALLOW_SEED=true` and `SEED_PASSWORD` is at least 12 characters)
 
 ### 2. Python Sidecar (`sidecar/`)
 

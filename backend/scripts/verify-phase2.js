@@ -305,17 +305,19 @@ await check('9. Session isolation', async () => {
   assert.equal(await restore(s, '<PERSON_2>', 'SA'), '<PERSON_2>');
 });
 
-await check('10. Origin stored and passed to resolver', async () => {
+await check('10. Origins set stored ($addToSet) and passed to resolver', async () => {
   const s = makeStack();
   await maskOne(s, 'OR', 'PERSON', 'Priya Sharma', 'attachment');
   await maskOne(s, 'OR', 'EMAIL', 'priya@nimbus.example', 'retrieved');
-  assert.equal(
-    (await raw('vault_entries').findOne({ placeholder: '<PERSON_1>' })).origin,
-    'attachment'
+  await maskOne(s, 'OR', 'EMAIL', 'priya@nimbus.example', 'user_input');
+  await maskOne(s, 'OR', 'EMAIL', 'priya@nimbus.example', 'retrieved');
+  assert.deepEqual(
+    (await raw('vault_entries').findOne({ placeholder: '<PERSON_1>' })).origins,
+    ['attachment']
   );
-  assert.equal(
-    (await raw('vault_entries').findOne({ placeholder: '<EMAIL_1>' })).origin,
-    'retrieved'
+  assert.deepEqual(
+    (await raw('vault_entries').findOne({ placeholder: '<EMAIL_1>' })).origins,
+    ['retrieved', 'user_input']
   );
   const seen = [];
   await s.demaskText({
@@ -328,8 +330,8 @@ await check('10. Origin stored and passed to resolver', async () => {
     },
   });
   assert.deepEqual(seen, [
-    { placeholder: '<PERSON_1>', type: 'PERSON', origin: 'attachment' },
-    { placeholder: '<EMAIL_1>', type: 'EMAIL', origin: 'retrieved' },
+    { placeholder: '<PERSON_1>', type: 'PERSON', origins: ['attachment'] },
+    { placeholder: '<EMAIL_1>', type: 'EMAIL', origins: ['retrieved', 'user_input'] },
   ]);
 });
 

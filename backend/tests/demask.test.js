@@ -32,7 +32,7 @@ async function setup(sessionId = 'S', origin = 'user_input', stack = makeStack()
 }
 
 describe('demaskText resolver', () => {
-  it('applies reveal, mask and redact in one mixed text and passes type and origin', async () => {
+  it('applies reveal, mask and redact in one mixed text and passes type and origins', async () => {
     const { stack, masked } = await setup('S', 'attachment');
     expect(masked).toBe('<PERSON_1>, <EMAIL_1>, <PAN_1>');
     const seen = [];
@@ -51,9 +51,9 @@ describe('demaskText resolver', () => {
     expect(out.redacted).toEqual(['<PAN_1>']);
     expect(out.unknown).toEqual(['<PERSON_9>']);
     expect(seen).toEqual([
-      { placeholder: '<PERSON_1>', type: 'PERSON', origin: 'attachment' },
-      { placeholder: '<EMAIL_1>', type: 'EMAIL', origin: 'attachment' },
-      { placeholder: '<PAN_1>', type: 'PAN', origin: 'attachment' },
+      { placeholder: '<PERSON_1>', type: 'PERSON', origins: ['attachment'] },
+      { placeholder: '<EMAIL_1>', type: 'EMAIL', origins: ['attachment'] },
+      { placeholder: '<PAN_1>', type: 'PAN', origins: ['attachment'] },
     ]);
   });
 

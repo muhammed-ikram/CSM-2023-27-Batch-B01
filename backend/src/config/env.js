@@ -13,6 +13,9 @@ const booleanString = z
   })
   .pipe(z.boolean());
 
+const optionalEmpty = (schema) =>
+  z.preprocess((v) => (v === '' || v === undefined ? undefined : v), schema);
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -20,11 +23,15 @@ const envSchema = z
     CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
     MONGODB_URI: z.string().optional().default(''),
     JWT_SECRET: z.string().optional().default(''),
+    JWT_EXPIRES_IN: optionalEmpty(z.string().trim().min(1).default('8h')),
+    BCRYPT_ROUNDS: optionalEmpty(z.coerce.number().int().min(4).max(15).default(12)),
+    LOGIN_RATE_LIMIT_MAX: optionalEmpty(z.coerce.number().int().min(1).max(1000).default(10)),
+    LOGIN_RATE_LIMIT_WINDOW_MINUTES: optionalEmpty(z.coerce.number().positive().max(1440).default(15)),
+    POLICY_CACHE_TTL_SECONDS: optionalEmpty(z.coerce.number().positive().max(3600).default(30)),
+    SEED_PASSWORD: z.string().optional().default(''),
+    ALLOW_SEED: optionalEmpty(booleanString.default(false)),
     VAULT_MASTER_KEY: z.string().optional().default(''),
-    VAULT_TTL_HOURS: z.preprocess(
-      (v) => (v === '' || v === undefined ? undefined : v),
-      z.coerce.number().positive().max(8760).default(24)
-    ),
+    VAULT_TTL_HOURS: optionalEmpty(z.coerce.number().positive().max(8760).default(24)),
     GEMINI_API_KEY: z.string().optional().default(''),
     QDRANT_URL: z.string().optional().default(''),
     QDRANT_API_KEY: z.string().optional().default(''),
