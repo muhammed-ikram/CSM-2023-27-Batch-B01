@@ -1,0 +1,5 @@
+{
+  "venvPath": "sidecar",
+  "venv": ".venv",
+  "extraPaths": ["sidecar"]
+}

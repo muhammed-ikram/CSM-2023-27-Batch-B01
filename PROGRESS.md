@@ -153,3 +153,24 @@
   - Run `npm.cmd --prefix backend run qdrant:setup` before manual uploads (note `QDRANT_COLLECTION` is currently `test_manual`).
   - Run the PowerShell `curl.exe` manual verification flow against the running sidecar and backend.
   - Review changes and commit (`git add -A && git commit -m "Phase 4 (lean): parsing, chunking, embeddings, Qdrant, and role-filtered retrieval"`).
+
+## Phase 4 (4d): Synthetic company data, ingest script, and access-control evaluation
+- Status: done
+- What was built:
+  - **Generator (`scripts/generate_synthetic_data.py`):** deterministic generator reusing Phase 1 validators (`sidecar/app/detect/validators.py`) for valid-checksum fictional Aadhaar, PAN, GSTIN, Luhn card, IFSC, and IPv4 values. Produces 20 realistic Nimbus Tech Solutions documents (451 B–37 KB each, all under 200 KB and safe to commit) across `all` (3), `HR` (4), `Finance` (4), `Engineering` (5), and `Sales` (4) in mixed formats (4 DOCX, 4 PDF, 3 XLSX, 2 CSV, 4 MD, 3 PPTX; 5 Public, 8 Internal, 7 Confidential), embedding all 14 required verbatim facts (`F01`–`F14`), distractor passages, `@nimbus.example`-only emails, and deterministic `data/synthetic_docs/manifest.json` with 7 dictionary terms.
+  - **Ingest script (`backend/scripts/ingest.js`, root `scripts/ingest.js`, `npm run ingest`):** reuses Phase 4 `createDocumentService().uploadDocument` (`actorId: 'seed-script'`) and Phase 3 `createDictionaryTerm`. Prints provider/model/collection at start, blocks `mock` + `company_docs` unless `--allow-mock`, requires `--yes` before writes (dry-run otherwise), idempotent on `sha256`, supports `--reset` scoped strictly to manifest documents (never deletes the whole collection).
+  - **Data check (`backend/scripts/verify-phase4d.js`, `npm run verify:phase4d`):** zero embedding API calls; verifies manifest/file sizes/formats/counts, sidecar `/parse` verbatim fact presence (14/14), sidecar `/detect` entity coverage (`EMAIL`, `PHONE`, `PAN`, `AADHAAR`, `PERSON`, `AMOUNT` + `Kestrel Logistics` and `Project Falcon`), manifest determinism across repeated runs, and `@nimbus.example`-only email domains.
+  - **Access-control evaluation (`data/eval/rag_questions.jsonl`, `backend/scripts/verify-rag-access.js`, `npm run verify:rag`):** 28 natural employee questions (`q01`–`q28`, 2 per fact) evaluated across 7 askers (`intern.eng`, `employee.eng`, `manager.eng`, `employee.hr`, `manager.hr`, `manager.fin`, `admin`) against live Qdrant (`company_docs`) and Gemini embeddings (`gemini-embedding-001`) via `retrieveChunks` (`topK: 8`), using an independent entitlement oracle. Writes `data/eval/rag_access_report.md`.
+- How to run and verify:
+  - `sidecar\.venv\Scripts\python.exe scripts/generate_synthetic_data.py`
+  - `npm.cmd --prefix backend run verify:phase4d` (requires sidecar running)
+  - `npm.cmd --prefix backend run ingest -- --yes` (requires sidecar running)
+  - `npm.cmd --prefix backend run verify:rag`
+- Tests: 5 / 0 (`verify:phase4d`) + 20 / 0 documents ingested (`ready`, 32 chunks, Gemini embeddings) + 0 leaks & 76 / 76 (100.0%) Recall@8 (`verify:rag`) + full earlier regressions (`38/38` pytest, `101/101` Vitest, `verify:phase2`, `verify:phase3`, `verify:phase4b`, ESLint)
+- Deviations from spec:
+  - Generated 20 compact documents (vs "about 32" in full spec) per the lean Phase 4d request.
+  - `verify-rag-access.js` embeds each of the 28 unique questions once per run via the live Gemini provider and reuses those freshly-fetched query vectors across the 7 askers (avoids 196 redundant API calls while still using live Gemini query vectors on every run).
+- Known issues and open questions:
+  - `--reset` flag on `ingest` was implemented and dry-run verified, but not executed destructively against the newly ingested `company_docs` collection so the live dataset stays ready for Phase 5/6.
+- Manual steps the person still has to do:
+  - Review changes and commit (`git add -A && git commit -m "Phase 4 (4d): synthetic data, ingest script, and RAG access-control eval"`).

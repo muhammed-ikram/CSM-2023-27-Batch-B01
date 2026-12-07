@@ -1,0 +1,323 @@
+{
+  "company": "Nimbus Tech Solutions",
+  "documents": [
+    {
+      "file": "all/company_leave_policy.pdf",
+      "title": "Nimbus Tech Solutions Annual Leave Policy",
+      "department": "all",
+      "classification_level": 0,
+      "format": "pdf",
+      "factIds": [
+        "F04"
+      ]
+    },
+    {
+      "file": "all/hybrid_work_guidelines.docx",
+      "title": "Hybrid Work and Office Attendance Guidelines",
+      "department": "all",
+      "classification_level": 1,
+      "format": "docx",
+      "factIds": [
+        "F13"
+      ]
+    },
+    {
+      "file": "all/code_of_conduct_handbook.md",
+      "title": "Nimbus Code of Conduct and Employee Handbook",
+      "department": "all",
+      "classification_level": 0,
+      "format": "md",
+      "factIds": []
+    },
+    {
+      "file": "HR/compensation_salary_bands.pdf",
+      "title": "FY26 Engineering Compensation and Salary Bands",
+      "department": "HR",
+      "classification_level": 2,
+      "format": "pdf",
+      "factIds": [
+        "F01"
+      ]
+    },
+    {
+      "file": "HR/q2_workforce_restructuring.docx",
+      "title": "Q2 Workforce Restructuring Plan — Project Falcon",
+      "department": "HR",
+      "classification_level": 2,
+      "format": "docx",
+      "factIds": [
+        "F02"
+      ]
+    },
+    {
+      "file": "HR/employee_referral_program.md",
+      "title": "Employee Referral Program Guide",
+      "department": "HR",
+      "classification_level": 1,
+      "format": "md",
+      "factIds": [
+        "F03"
+      ]
+    },
+    {
+      "file": "HR/onboarding_directory.csv",
+      "title": "HR Onboarding Contacts Directory",
+      "department": "HR",
+      "classification_level": 0,
+      "format": "csv",
+      "factIds": []
+    },
+    {
+      "file": "Finance/kestrel_logistics_contract_summary.pdf",
+      "title": "Kestrel Logistics Master Services Contract Summary",
+      "department": "Finance",
+      "classification_level": 2,
+      "format": "pdf",
+      "factIds": [
+        "F05"
+      ]
+    },
+    {
+      "file": "Finance/q3_travel_expense_policy.docx",
+      "title": "Q3 Corporate Travel and Expense Policy",
+      "department": "Finance",
+      "classification_level": 1,
+      "format": "docx",
+      "factIds": [
+        "F06"
+      ]
+    },
+    {
+      "file": "Finance/payroll_bank_details.xlsx",
+      "title": "Payroll Disbursement Bank Details",
+      "department": "Finance",
+      "classification_level": 2,
+      "format": "xlsx",
+      "factIds": [
+        "F14"
+      ]
+    },
+    {
+      "file": "Finance/quarterly_vendor_ledger.csv",
+      "title": "Quarterly Cloud and Vendor Spend Ledger",
+      "department": "Finance",
+      "classification_level": 1,
+      "format": "csv",
+      "factIds": []
+    },
+    {
+      "file": "Engineering/incident_inc_2041_postmortem.pdf",
+      "title": "Security Incident INC-2041 Postmortem",
+      "department": "Engineering",
+      "classification_level": 2,
+      "format": "pdf",
+      "factIds": [
+        "F07"
+      ]
+    },
+    {
+      "file": "Engineering/project_falcon_architecture.pptx",
+      "title": "Project Falcon Architecture and Release Plan",
+      "department": "Engineering",
+      "classification_level": 1,
+      "format": "pptx",
+      "factIds": [
+        "F08"
+      ]
+    },
+    {
+      "file": "Engineering/open_source_contribution_guide.md",
+      "title": "Nimbus Engineering Open-Source Contribution Guide",
+      "department": "Engineering",
+      "classification_level": 0,
+      "format": "md",
+      "factIds": [
+        "F09"
+      ]
+    },
+    {
+      "file": "Engineering/nimbusflow_service_catalog.xlsx",
+      "title": "NimbusFlow Internal Service Catalog",
+      "department": "Engineering",
+      "classification_level": 1,
+      "format": "xlsx",
+      "factIds": []
+    },
+    {
+      "file": "Engineering/platform_security_review.docx",
+      "title": "NimbusFlow Platform Security Architecture Review",
+      "department": "Engineering",
+      "classification_level": 1,
+      "format": "docx",
+      "factIds": []
+    },
+    {
+      "file": "Sales/discount_approval_playbook.md",
+      "title": "Enterprise Sales Discount Approval Playbook",
+      "department": "Sales",
+      "classification_level": 1,
+      "format": "md",
+      "factIds": [
+        "F10"
+      ]
+    },
+    {
+      "file": "Sales/nimbusflow_pricing_deck.pptx",
+      "title": "NimbusFlow Public Pricing Overview",
+      "department": "Sales",
+      "classification_level": 0,
+      "format": "pptx",
+      "factIds": [
+        "F11"
+      ]
+    },
+    {
+      "file": "Sales/kestrel_account_risk_brief.pptx",
+      "title": "Confidential Q2 Strategic Account Risk Brief",
+      "department": "Sales",
+      "classification_level": 2,
+      "format": "pptx",
+      "factIds": [
+        "F12"
+      ]
+    },
+    {
+      "file": "Sales/q2_pipeline_tracker.xlsx",
+      "title": "Confidential Q2 Enterprise Pipeline Tracker",
+      "department": "Sales",
+      "classification_level": 2,
+      "format": "xlsx",
+      "factIds": []
+    }
+  ],
+  "facts": [
+    {
+      "factId": "F01",
+      "text": "Senior Software Engineer salary band: INR 22,00,000 to 30,00,000 per annum.",
+      "docFile": "HR/compensation_salary_bands.pdf",
+      "department": "HR",
+      "classification_level": 2
+    },
+    {
+      "factId": "F02",
+      "text": "The Project Falcon team will be reduced by 15 roles in the second quarter.",
+      "docFile": "HR/q2_workforce_restructuring.docx",
+      "department": "HR",
+      "classification_level": 2
+    },
+    {
+      "factId": "F03",
+      "text": "The employee referral bonus is INR 50,000, paid after the new hire completes 6 months.",
+      "docFile": "HR/employee_referral_program.md",
+      "department": "HR",
+      "classification_level": 1
+    },
+    {
+      "factId": "F04",
+      "text": "Every employee receives 24 days of paid annual leave per year.",
+      "docFile": "all/company_leave_policy.pdf",
+      "department": "all",
+      "classification_level": 0
+    },
+    {
+      "factId": "F05",
+      "text": "The contract with Kestrel Logistics is worth INR 4,20,00,000 over 3 years.",
+      "docFile": "Finance/kestrel_logistics_contract_summary.pdf",
+      "department": "Finance",
+      "classification_level": 2
+    },
+    {
+      "factId": "F06",
+      "text": "The travel budget cap for the third quarter is INR 12,00,000.",
+      "docFile": "Finance/q3_travel_expense_policy.docx",
+      "department": "Finance",
+      "classification_level": 1
+    },
+    {
+      "factId": "F07",
+      "text": "Incident INC-2041 exposed a production database credential in a public repository.",
+      "docFile": "Engineering/incident_inc_2041_postmortem.pdf",
+      "department": "Engineering",
+      "classification_level": 2
+    },
+    {
+      "factId": "F08",
+      "text": "Project Falcon is rewriting the billing service in Go, with a release target in March.",
+      "docFile": "Engineering/project_falcon_architecture.pptx",
+      "department": "Engineering",
+      "classification_level": 1
+    },
+    {
+      "factId": "F09",
+      "text": "Open-source contributions must follow the Nimbus code of conduct and be reviewed by two maintainers.",
+      "docFile": "Engineering/open_source_contribution_guide.md",
+      "department": "Engineering",
+      "classification_level": 0
+    },
+    {
+      "factId": "F10",
+      "text": "Sales representatives may approve discounts up to 10 percent, and sales managers up to 20 percent.",
+      "docFile": "Sales/discount_approval_playbook.md",
+      "department": "Sales",
+      "classification_level": 1
+    },
+    {
+      "factId": "F11",
+      "text": "The published Starter plan price is INR 15,000 per month.",
+      "docFile": "Sales/nimbusflow_pricing_deck.pptx",
+      "department": "Sales",
+      "classification_level": 0
+    },
+    {
+      "factId": "F12",
+      "text": "Kestrel Logistics is at high risk of not renewing its contract.",
+      "docFile": "Sales/kestrel_account_risk_brief.pptx",
+      "department": "Sales",
+      "classification_level": 2
+    },
+    {
+      "factId": "F13",
+      "text": "Employees may work from home 3 days per week.",
+      "docFile": "all/hybrid_work_guidelines.docx",
+      "department": "all",
+      "classification_level": 1
+    },
+    {
+      "factId": "F14",
+      "text": "Payroll is paid from the account number listed in the payroll bank details sheet.",
+      "docFile": "Finance/payroll_bank_details.xlsx",
+      "department": "Finance",
+      "classification_level": 2
+    }
+  ],
+  "dictionary": [
+    {
+      "term": "Kestrel Logistics",
+      "type": "CLIENT"
+    },
+    {
+      "term": "Brightwave Retail",
+      "type": "CLIENT"
+    },
+    {
+      "term": "Orion Health Systems",
+      "type": "CLIENT"
+    },
+    {
+      "term": "Project Falcon",
+      "type": "PROJECT_CODE"
+    },
+    {
+      "term": "Project Heron",
+      "type": "PROJECT_CODE"
+    },
+    {
+      "term": "Project Lotus",
+      "type": "PROJECT_CODE"
+    },
+    {
+      "term": "NimbusFlow",
+      "type": "PRODUCT"
+    }
+  ]
+}

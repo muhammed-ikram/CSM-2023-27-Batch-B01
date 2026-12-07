@@ -10,6 +10,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node scripts/seed.js",
+    "ingest": "node scripts/ingest.js",
     "qdrant:setup": "node scripts/qdrant-setup.js",
     "test": "vitest run --pool=forks",
     "verify:phase2": "node scripts/verify-phase2.js",
@@ -18,6 +19,8 @@
     "demo:phase3": "node scripts/demo-phase3.js",
     "verify:phase4b": "node scripts/verify-phase4b.js",
     "verify:phase4c:live": "node scripts/verify-phase4c-live.js",
+    "verify:phase4d": "node scripts/verify-phase4d.js",
+    "verify:rag": "node scripts/verify-rag-access.js",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write ."

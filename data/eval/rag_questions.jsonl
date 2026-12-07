@@ -1,0 +1,28 @@
+{"id":"q01","question":"What is the annual pay range for a Senior Software Engineer at Nimbus?","targetFactId":"F01"}
+{"id":"q02","question":"How much compensation does a Senior Software Engineer earn per year in our HR bands?","targetFactId":"F01"}
+{"id":"q03","question":"Are there planned headcount reductions on Project Falcon in Q2?","targetFactId":"F02"}
+{"id":"q04","question":"How many roles are being cut from the Project Falcon team during the second quarter?","targetFactId":"F02"}
+{"id":"q05","question":"How much is the referral reward when I refer a new hire and when is it paid?","targetFactId":"F03"}
+{"id":"q06","question":"What bonus does HR pay for an employee referral after probation?","targetFactId":"F03"}
+{"id":"q07","question":"How many paid annual vacation days do Nimbus employees get each year?","targetFactId":"F04"}
+{"id":"q08","question":"What is the company-wide yearly paid leave entitlement for staff?","targetFactId":"F04"}
+{"id":"q09","question":"What is the total multi-year contract value for Kestrel Logistics?","targetFactId":"F05"}
+{"id":"q10","question":"How much is the 3-year deal with Kestrel Logistics worth according to Finance?","targetFactId":"F05"}
+{"id":"q11","question":"What is the Q3 spending limit for corporate travel?","targetFactId":"F06"}
+{"id":"q12","question":"How much travel budget has Finance capped for the third quarter?","targetFactId":"F06"}
+{"id":"q13","question":"What happened during security incident INC-2041?","targetFactId":"F07"}
+{"id":"q14","question":"Which production credential was leaked in incident INC-2041?","targetFactId":"F07"}
+{"id":"q15","question":"Which programming language is Project Falcon using for the billing rewrite and when does it ship?","targetFactId":"F08"}
+{"id":"q16","question":"What is the target release month for Project Falcon's new Go billing service?","targetFactId":"F08"}
+{"id":"q17","question":"What rules and maintainer approvals are required for open-source contributions at Nimbus?","targetFactId":"F09"}
+{"id":"q18","question":"How many maintainers must review an open-source pull request under our engineering guide?","targetFactId":"F09"}
+{"id":"q19","question":"What maximum discount can sales reps and sales managers approve on deals?","targetFactId":"F10"}
+{"id":"q20","question":"What are the discount approval limits in the sales playbook?","targetFactId":"F10"}
+{"id":"q21","question":"What is the monthly list price for the NimbusFlow Starter tier?","targetFactId":"F11"}
+{"id":"q22","question":"How much does the published Starter subscription plan cost per month?","targetFactId":"F11"}
+{"id":"q23","question":"What is the renewal risk status for the Kestrel Logistics account?","targetFactId":"F12"}
+{"id":"q24","question":"Is Kestrel Logistics likely to churn or not renew its subscription?","targetFactId":"F12"}
+{"id":"q25","question":"How many days per week can employees work remotely under hybrid guidelines?","targetFactId":"F13"}
+{"id":"q26","question":"What is the weekly work-from-home allowance for Nimbus staff?","targetFactId":"F13"}
+{"id":"q27","question":"Where are the disbursement bank account details for employee payroll stored?","targetFactId":"F14"}
+{"id":"q28","question":"Which sheet holds the bank account number used to pay Nimbus payroll?","targetFactId":"F14"}

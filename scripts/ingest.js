@@ -1,5 +1,9 @@
 /**
- * Ingestion script stub (implemented in Phase 4d).
- * Loads synthetic documents through the admin ingestion pipeline.
+ * Thin root entry that delegates to backend/scripts/ingest.js.
  */
-process.exit(0);
+import { runIngestCli } from '../backend/scripts/ingest.js';
+
+runIngestCli(process.argv.slice(2)).catch((err) => {
+  process.stderr.write(`Ingest failed: ${err instanceof Error ? err.message : String(err)}\n`);
+  process.exit(1);
+});
