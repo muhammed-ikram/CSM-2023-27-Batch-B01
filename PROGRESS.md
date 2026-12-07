@@ -114,3 +114,42 @@
   - Ensure `JWT_SECRET` (and a valid 32-byte base64 `VAULT_MASTER_KEY`) and `MONGODB_URI` are set in `backend/.env`.
   - Run `npm.cmd --prefix backend run seed`, start the backend, and run the PowerShell `Invoke-RestMethod` checks.
   - Review changes and commit manually (`git add -A && git commit -m "Phase 3: auth, roles and policy"`).
+
+## Phase 4 (lean 4a, 4b, 4c): Ingestion and role-filtered retrieval
+- Status: done
+- What was built:
+  - **Part A — Sidecar (`sidecar/`):**
+    - Pinned `pymupdf==2.2`, `python-docx==1.2.0`, `python-pptx==1.0.2`, `openpyxl==3.1.5`, `beautifulsoup4==4.15.0`, `python-multipart==0.0.34` in `sidecar/requirements.txt`.
+    - `app/auth.py`: optional `SIDECAR_API_KEY` guard (`X-Internal-Key` with `hmac.compare_digest`, 401 otherwise; `GET /health` remains open).
+    - `app/parsers/` (`errors.py`, `parse.py`): `POST /parse` off the event loop (`anyio.to_thread.run_sync`) for PDF, DOCX (headings as `#` lines, tables one line per row), PPTX (one page per slide + notes), XLSX/CSV (one self-contained line per row prefixed with sheet/headers, values only, macro-enabled workbooks rejected), TXT/MD (UTF-8 then cp1252), JSON, and HTML (strips `<script>`, `<style>`, comments; never fetches URLs). Base-name sanitization and structured `{ error: { code, message } }` errors (`unsupported_type` 415, `file_too_large` 413, `encrypted_file` / `corrupt_file` / `content_mismatch` / `too_many_pages` 422).
+    - `app/chunk.py`: `POST /chunk` (defaults: `chunkTokens=500`, `overlapRatio=0.12`, `tokenEstimate = ceil(chars / 4)`), splitting paragraphs → sentences → hard max, never splitting spreadsheet row lines, carrying `#` headings forward, preserving emoji/non-Latin text.
+    - Tests & verification: `tests/{conftest,test_auth,test_parse,test_chunk}.py`, `scripts/verify_phase4a.py`.
+  - **Part B — Embeddings, Qdrant & Admin Document Routes (`backend/`):**
+    - Pinned `multer` and `@google/genai` in `backend/package.json`.
+    - Updated `src/config/env.js` and `.env.example` with `SIDECAR_API_KEY`, `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`, `EMBEDDING_DIM`, `EMBED_BATCH_SIZE`, `QDRANT_COLLECTION`, `MAX_UPLOAD_MB`, and fail-fast `GEMINI_API_KEY` validation when `EMBEDDING_PROVIDER=gemini`.
+    - `src/adapters/embedding/`: replaced mock provider with 768-dim signed feature hashing + L2 normalization; added `gemini.js` (`@google/genai`, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY`, `outputDimensionality: 768`, L2 normalization, batching by `EMBED_BATCH_SIZE`, exponential backoff retry on 429/5xx up to 5 tries, no input text in errors) and `index.js` factory.
+    - `src/services/qdrant.js` + `scripts/qdrant-setup.js` (`npm run qdrant:setup`): SHA-1 deterministic UUID v5 point IDs, `ensureCollection` (768 Cosine, fails loudly on dim mismatch), payload indexes (`classification_level` integer, `department` keyword, `docId` keyword), `upsertChunks` (batches of 64, exact 8 payload fields), `deleteByDocId`, `setPayloadByDocId`, `scrollByDocId`, `searchChunks` (using Qdrant JS client `query()`).
+    - `src/models/document.js`, `src/services/sidecar.js` (`X-Internal-Key`, timeouts, error mapping), `src/services/documents/documentService.js`, and `src/routes/admin.js`: synchronous upload (`multer` memoryStorage, filename base-name sanitization, duplicate `sha256` 409 for ready / replace failed), list, get, chunk preview, `PATCH` (Qdrant first then Mongo, no re-embedding), `DELETE` (Qdrant first then Mongo), and `document.upload`/`document.update`/`document.delete` audit entries without document text.
+  - **Part C — Role-Filtered Retrieval (`backend/`):**
+    - `src/services/retrieval/retrievalService.js`: internal `retrieveChunks({ query, user, topK = 5, minScore = 0.0 })` enforcing mandatory Qdrant filters derived exclusively from the authenticated `user` and active policy via Phase 3 `getRetrievalScope` + `buildQdrantFilter` (no bypass parameter, throws `UnknownRoleError` on unknown roles).
+  - **Verification:** `tests/{embeddings,qdrant,documents,retrieval}.test.js`, `scripts/verify-phase4b.js` (`verify:phase4b`), `scripts/verify-phase4c-live.js` (`verify:phase4c:live`).
+- How to run and verify:
+  - `sidecar\.venv\Scripts\python.exe -m pytest sidecar/tests -v`
+  - `sidecar\.venv\Scripts\python.exe sidecar/scripts/verify_phase4a.py`
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase4b`
+  - `npm.cmd --prefix backend run verify:phase4c:live`
+  - `npm.cmd --prefix backend run verify:phase2`
+  - `npm.cmd --prefix backend run verify:phase3`
+  - `npm.cmd --prefix backend run lint`
+- Tests: 38 / 0 (sidecar pytest) + 14 / 0 checks (`verify_phase4a.py`) + 101 / 0 (backend Vitest) + 12 / 0 checks (`verify:phase4b`) + 6 / 0 live scenarios (`verify:phase4c:live`) + 13 / 0 (`verify:phase2`) + 15 / 0 (`verify:phase3`)
+- Deviations from spec:
+  - Lean prototype scope per user instruction: omitted OCR/images, EML, shadow retrieval, `POST /api/attachments`, embedding cache, synthetic dataset/ingest scripts, background queues, and UI.
+  - Used `qdrant.query()` instead of legacy `qdrant.search()` because `@qdrant/js-client-rest` v1.20 exposes `query()`.
+- Known issues and open questions:
+  - Live Gemini embedding API calls were verified via mocked `@google/genai` client only (current `.env` uses `EMBEDDING_PROVIDER=mock`).
+  - Admin document routes were verified against `mongodb-memory-server` rather than live MongoDB Atlas.
+- Manual steps the person still has to do:
+  - Run `npm.cmd --prefix backend run qdrant:setup` before manual uploads (note `QDRANT_COLLECTION` is currently `test_manual`).
+  - Run the PowerShell `curl.exe` manual verification flow against the running sidecar and backend.
+  - Review changes and commit (`git add -A && git commit -m "Phase 4 (lean): parsing, chunking, embeddings, Qdrant, and role-filtered retrieval"`).

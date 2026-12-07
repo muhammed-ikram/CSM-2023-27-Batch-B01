@@ -10,11 +10,14 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node scripts/seed.js",
+    "qdrant:setup": "node scripts/qdrant-setup.js",
     "test": "vitest run --pool=forks",
     "verify:phase2": "node scripts/verify-phase2.js",
     "demo:phase2": "node scripts/demo-phase2.js",
     "verify:phase3": "node scripts/verify-phase3.js",
     "demo:phase3": "node scripts/demo-phase3.js",
+    "verify:phase4b": "node scripts/verify-phase4b.js",
+    "verify:phase4c:live": "node scripts/verify-phase4c-live.js",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
@@ -24,6 +27,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@google/genai": "3.7.0",
     "@qdrant/js-client-rest": "^1.20.0",
     "bcrypt": "6.0.0",
     "cors": "^2.8.6",
@@ -33,6 +37,7 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "9.0.3",
     "mongoose": "^9.13.2",
+    "multer": "2.5.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "zod": "^4.6.7"

@@ -35,7 +35,14 @@ const envSchema = z
     GEMINI_API_KEY: z.string().optional().default(''),
     QDRANT_URL: z.string().optional().default(''),
     QDRANT_API_KEY: z.string().optional().default(''),
+    QDRANT_COLLECTION: optionalEmpty(z.string().trim().min(1).default('company_docs')),
     SIDECAR_URL: z.string().url().default('http://127.0.0.1:8000'),
+    SIDECAR_API_KEY: z.string().optional().default(''),
+    EMBEDDING_PROVIDER: optionalEmpty(z.enum(['mock', 'gemini']).default('mock')),
+    EMBEDDING_MODEL: optionalEmpty(z.string().trim().min(1).default('gemini-embedding-001')),
+    EMBEDDING_DIM: optionalEmpty(z.coerce.number().int().min(1).max(4096).default(768)),
+    EMBED_BATCH_SIZE: optionalEmpty(z.coerce.number().int().min(1).max(250).default(50)),
+    MAX_UPLOAD_MB: optionalEmpty(z.coerce.number().positive().max(100).default(15)),
     HF_SPACE_URL: z.string().optional().default(''),
     HF_SPACE_TOKEN: z.string().optional().default(''),
     HF_TOKEN: z.string().optional().default(''),
@@ -52,6 +59,14 @@ const envSchema = z
     const origins = data.CLIENT_ORIGIN.split(',')
       .map((o) => o.trim())
       .filter(Boolean);
+
+    if (data.EMBEDDING_PROVIDER === 'gemini' && !data.GEMINI_API_KEY.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['GEMINI_API_KEY'],
+        message: 'GEMINI_API_KEY is required when EMBEDDING_PROVIDER is set to "gemini".',
+      });
+    }
 
     if (data.NODE_ENV === 'production') {
       if (origins.length === 0) {

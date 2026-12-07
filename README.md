@@ -27,17 +27,23 @@ cd backend
 cp .env.example .env   # Fill in MONGODB_URI, JWT_SECRET, VAULT_MASTER_KEY, QDRANT_URL, QDRANT_API_KEY, etc.
 npm install
 npm run seed           # Idempotently seeds default active policy + 7 demo users (add -- --reset-policy to restore defaults)
+npm run qdrant:setup   # Ensures QDRANT_COLLECTION (768-dim Cosine) and payload indexes exist
 npm run dev
 ```
 
-Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness, `POST /api/auth/login`, `GET /api/auth/me`, `GET/PUT /api/admin/policy`, `GET/POST/DELETE /api/admin/dictionary`).
+Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness, `POST /api/auth/login`, `GET /api/auth/me`, `GET/PUT /api/admin/policy`, `GET/POST/DELETE /api/admin/dictionary`, `POST/GET/PATCH/DELETE /api/admin/documents`, `GET /api/admin/documents/:docId/chunks`).
 
-Additional Phase 3 backend environment variables (see `backend/.env.example`):
+Additional Phase 3 & 4 backend environment variables (see `backend/.env.example`):
 - `JWT_EXPIRES_IN` (default `8h`)
 - `BCRYPT_ROUNDS` (default `12`; tests may use `4`)
 - `LOGIN_RATE_LIMIT_MAX` (default `10`) and `LOGIN_RATE_LIMIT_WINDOW_MINUTES` (default `15`)
 - `POLICY_CACHE_TTL_SECONDS` (default `30`)
 - `SEED_PASSWORD` and `ALLOW_SEED` (in production, seeding refuses unless `ALLOW_SEED=true` and `SEED_PASSWORD` is at least 12 characters)
+- `SIDECAR_API_KEY` (optional shared secret sent as `X-Internal-Key` to the sidecar)
+- `EMBEDDING_PROVIDER` (`mock` | `gemini`, default `mock`; `GEMINI_API_KEY` is required when `gemini`)
+- `EMBEDDING_MODEL` (default `gemini-embedding-001`), `EMBEDDING_DIM` (default `768`), `EMBED_BATCH_SIZE` (default `50`)
+- `QDRANT_COLLECTION` (default `company_docs`)
+- `MAX_UPLOAD_MB` (default `15`)
 
 ### 2. Python Sidecar (`sidecar/`)
 
@@ -54,7 +60,12 @@ cp .env.example .env
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Runs on `http://localhost:8000` (`GET /health`).
+Runs on `http://localhost:8000` (`GET /health`, `POST /detect`, `POST /parse`, `POST /chunk`).
+
+Additional Phase 4 sidecar environment variables (see `sidecar/.env.example`):
+- `SIDECAR_API_KEY` (optional; when set, all endpoints except `GET /health` require `X-Internal-Key`)
+- `PARSE_MAX_FILE_MB` (default `15`)
+- `PARSE_MAX_PAGES` (default `200`)
 
 ### 3. Frontend (`frontend/`)
 

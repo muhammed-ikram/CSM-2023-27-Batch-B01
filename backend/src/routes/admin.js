@@ -1,10 +1,16 @@
 import { Router } from 'express';
+import multer from 'multer';
+import { getEnv } from '../config/env.js';
 import { requireRole } from '../middleware/auth.js';
 import {
   createDictionaryTerm,
   deleteDictionaryTerm,
   listDictionaryTerms,
 } from '../services/dictionary/dictionaryService.js';
+import {
+  DocumentServiceError,
+  createDocumentService,
+} from '../services/documents/documentService.js';
 import {
   PolicyValidationError,
   getActivePolicy as defaultGetActivePolicy,
@@ -18,14 +24,36 @@ import {
  * - GET /api/admin/dictionary
  * - POST /api/admin/dictionary
  * - DELETE /api/admin/dictionary/:id
- * @param {{ authenticate: import('express').RequestHandler, getActivePolicy?: typeof defaultGetActivePolicy, updatePolicy?: typeof defaultUpdatePolicy }} options
+ * - POST /api/admin/documents
+ * - GET /api/admin/documents
+ * - GET /api/admin/documents/:docId
+ * - GET /api/admin/documents/:docId/chunks
+ * - PATCH /api/admin/documents/:docId
+ * - DELETE /api/admin/documents/:docId
+ * @param {{
+ *   authenticate: import('express').RequestHandler,
+ *   env?: ReturnType<typeof getEnv>,
+ *   getActivePolicy?: typeof defaultGetActivePolicy,
+ *   updatePolicy?: typeof defaultUpdatePolicy,
+ *   documentService?: ReturnType<typeof createDocumentService>,
+ * }} options
  */
 export function createAdminRouter(options) {
   const {
     authenticate,
+    env = getEnv(),
     getActivePolicy = defaultGetActivePolicy,
     updatePolicy = defaultUpdatePolicy,
+    documentService = createDocumentService({ env }),
   } = options;
+
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: Math.round(env.MAX_UPLOAD_MB * 1024 * 1024),
+      files: 1,
+    },
+  });
 
   const router = Router();
   router.use(authenticate, requireRole('admin'));
@@ -95,6 +123,141 @@ export function createAdminRouter(options) {
           error: {
             message: err.message,
             code: err.code,
+            requestId: req.id,
+          },
+        });
+      }
+      return next(err);
+    }
+  });
+
+  // Document ingestion & management routes
+  router.post(
+    '/documents',
+    (req, res, next) => {
+      upload.single('file')(req, res, (err) => {
+        if (!err) return next();
+        if (err instanceof multer.MulterError) {
+          if (err.code === 'LIMIT_FILE_SIZE') {
+            return res.status(413).json({
+              error: {
+                code: 'FILE_TOO_LARGE',
+                message: `Uploaded file exceeds maximum allowed size of ${env.MAX_UPLOAD_MB} MB.`,
+                requestId: req.id,
+              },
+            });
+          }
+          return res.status(400).json({
+            error: {
+              code: err.code || 'UPLOAD_ERROR',
+              message: err.message,
+              requestId: req.id,
+            },
+          });
+        }
+        return next(err);
+      });
+    },
+    async (req, res, next) => {
+      try {
+        const document = await documentService.uploadDocument({
+          file: req.file,
+          fields: req.body,
+          actorId: req.user.id,
+        });
+        return res.status(201).json({ document });
+      } catch (err) {
+        if (err instanceof DocumentServiceError) {
+          return res.status(err.statusCode).json({
+            error: {
+              code: err.code,
+              message: err.message,
+              requestId: req.id,
+            },
+          });
+        }
+        return next(err);
+      }
+    }
+  );
+
+  router.get('/documents', async (_req, res, next) => {
+    try {
+      const documents = await documentService.listDocuments();
+      return res.status(200).json({ documents });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.get('/documents/:docId', async (req, res, next) => {
+    try {
+      const document = await documentService.getDocument(req.params.docId);
+      return res.status(200).json({ document });
+    } catch (err) {
+      if (err instanceof DocumentServiceError) {
+        return res.status(err.statusCode).json({
+          error: {
+            code: err.code,
+            message: err.message,
+            requestId: req.id,
+          },
+        });
+      }
+      return next(err);
+    }
+  });
+
+  router.get('/documents/:docId/chunks', async (req, res, next) => {
+    try {
+      const result = await documentService.getDocumentChunks(req.params.docId, req.query);
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof DocumentServiceError) {
+        return res.status(err.statusCode).json({
+          error: {
+            code: err.code,
+            message: err.message,
+            requestId: req.id,
+          },
+        });
+      }
+      return next(err);
+    }
+  });
+
+  router.patch('/documents/:docId', async (req, res, next) => {
+    try {
+      const document = await documentService.updateDocument(req.params.docId, req.body, {
+        actorId: req.user.id,
+      });
+      return res.status(200).json({ document });
+    } catch (err) {
+      if (err instanceof DocumentServiceError) {
+        return res.status(err.statusCode).json({
+          error: {
+            code: err.code,
+            message: err.message,
+            requestId: req.id,
+          },
+        });
+      }
+      return next(err);
+    }
+  });
+
+  router.delete('/documents/:docId', async (req, res, next) => {
+    try {
+      const result = await documentService.deleteDocument(req.params.docId, {
+        actorId: req.user.id,
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof DocumentServiceError) {
+        return res.status(err.statusCode).json({
+          error: {
+            code: err.code,
+            message: err.message,
             requestId: req.id,
           },
         });

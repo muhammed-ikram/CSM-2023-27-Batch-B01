@@ -26,6 +26,9 @@ class Settings(BaseSettings):
         default=r"(?<![A-Z0-9])(?:EMP|NTS)[-_]?\d{4,6}(?![A-Z0-9])",
         alias="EMPLOYEE_ID_PATTERN",
     )
+    sidecar_api_key: str = Field(default="", alias="SIDECAR_API_KEY")
+    parse_max_file_mb: int = Field(default=15, ge=1, alias="PARSE_MAX_FILE_MB")
+    parse_max_pages: int = Field(default=200, ge=1, alias="PARSE_MAX_PAGES")
 
     model_config = {"extra": "ignore", "populate_by_name": True}
 

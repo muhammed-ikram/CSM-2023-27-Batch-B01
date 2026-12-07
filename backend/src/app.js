@@ -100,8 +100,10 @@ export function createApp(options = {}) {
     '/api/admin',
     createAdminRouter({
       authenticate,
+      env,
       getActivePolicy: policyService.getActivePolicy,
       updatePolicy: policyService.updatePolicy,
+      documentService: options.documentService,
     })
   );
 

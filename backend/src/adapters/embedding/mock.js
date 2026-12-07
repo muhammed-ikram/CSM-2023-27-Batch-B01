@@ -1,48 +1,78 @@
 import { createHash } from 'node:crypto';
 
-const EMBEDDING_DIM = 768;
+const DEFAULT_EMBEDDING_DIM = 768;
+const TOKEN_RE = /[\p{L}\p{N}]+/gu;
 
 /**
- * Deterministically map a text string into a normalized 768-dimension vector.
- * @param {string} text
- * @param {'document' | 'query'} kind
+ * L2-normalize a numeric vector to unit length.
+ * @param {number[]} vec
  * @returns {number[]}
  */
-function hashToVector(text, kind) {
-  const vector = new Array(EMBEDDING_DIM);
+export function l2Normalize(vec) {
   let normSq = 0;
-
-  // Generate 768 floats from chained SHA-256 blocks
-  let seed = createHash('sha256').update(`${kind}:${text}`).digest();
-  for (let i = 0; i < EMBEDDING_DIM; i += 1) {
-    const offset = (i % 8) * 4;
-    if (i > 0 && i % 8 === 0) {
-      seed = createHash('sha256').update(seed).digest();
-    }
-    const intVal = seed.readInt32BE(offset);
-    const val = intVal / 0x7fffffff;
-    vector[i] = val;
-    normSq += val * val;
+  for (let i = 0; i < vec.length; i += 1) {
+    normSq += vec[i] * vec[i];
   }
-
-  const norm = Math.sqrt(normSq) || 1;
-  for (let i = 0; i < EMBEDDING_DIM; i += 1) {
-    vector[i] = vector[i] / norm;
+  const norm = Math.sqrt(normSq);
+  if (norm === 0) {
+    return vec.slice();
   }
-  return vector;
+  return vec.map((v) => v / norm);
 }
 
 /**
- * Create a deterministic mock embedding provider (768 dimensions).
+ * Deterministic signed feature hashing into `dim` buckets, then L2-normalized.
+ * Texts that share words map to overlapping buckets and achieve higher cosine similarity.
+ * @param {string} text
+ * @param {number} dim
+ * @returns {number[]}
+ */
+function featureHashVector(text, dim) {
+  const vector = new Array(dim).fill(0);
+  const normalized = String(text ?? '').toLowerCase();
+  const tokens = normalized.match(TOKEN_RE);
+
+  if (!tokens || tokens.length === 0) {
+    const digest = createHash('sha256').update(`empty:${normalized}`).digest();
+    const bucket = digest.readUInt32BE(0) % dim;
+    vector[bucket] = 1;
+    return vector;
+  }
+
+  for (const token of tokens) {
+    const digest = createHash('sha256').update(token).digest();
+    const bucket = digest.readUInt32BE(0) % dim;
+    const sign = (digest[4] & 1) === 0 ? 1 : -1;
+    vector[bucket] += sign;
+  }
+
+  // Fallback if signed collisions cancelled every bucket to zero
+  const hasNonZero = vector.some((v) => v !== 0);
+  if (!hasNonZero) {
+    const digest = createHash('sha256').update(`fallback:${normalized}`).digest();
+    const bucket = digest.readUInt32BE(0) % dim;
+    vector[bucket] = 1;
+    return vector;
+  }
+
+  return l2Normalize(vector);
+}
+
+/**
+ * Create a deterministic feature-hashing mock embedding provider (768 dimensions by default).
+ * @param {{ dim?: number }} [options]
  * @returns {import('./interface.js').EmbeddingProvider}
  */
-export function createMockEmbeddingProvider() {
+export function createMockEmbeddingProvider(options = {}) {
+  const dim = options.dim || DEFAULT_EMBEDDING_DIM;
   return {
-    id: 'mock-embedding-768',
-    dim: EMBEDDING_DIM,
-    async embed(texts, options = { kind: 'query' }) {
-      const kind = options?.kind || 'query';
-      return texts.map((text) => hashToVector(String(text ?? ''), kind));
+    id: `mock-embedding-${dim}`,
+    dim,
+    async embed(texts, _options = { kind: 'query' }) {
+      if (!Array.isArray(texts) || texts.length === 0) {
+        return [];
+      }
+      return texts.map((text) => featureHashVector(String(text ?? ''), dim));
     },
   };
 }
