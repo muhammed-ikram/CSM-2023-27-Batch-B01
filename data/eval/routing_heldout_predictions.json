@@ -1,0 +1,710 @@
+[
+  {
+    "id": "r001",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.415857,
+      "medium": 0.361403,
+      "large": 0.22274
+    },
+    "classifierScore": 0.403441,
+    "heuristicScore": 0.3965,
+    "blendedScore": 0.400665
+  },
+  {
+    "id": "r004",
+    "label": "small",
+    "probabilities": {
+      "small": 0.595913,
+      "medium": 0.361644,
+      "large": 0.042444
+    },
+    "classifierScore": 0.223265,
+    "heuristicScore": 0.1995,
+    "blendedScore": 0.213759
+  },
+  {
+    "id": "r005",
+    "label": "small",
+    "probabilities": {
+      "small": 0.826075,
+      "medium": 0.134425,
+      "large": 0.0395
+    },
+    "classifierScore": 0.106713,
+    "heuristicScore": 0.2075,
+    "blendedScore": 0.147028
+  },
+  {
+    "id": "r006",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.165155,
+      "medium": 0.546476,
+      "large": 0.288369
+    },
+    "classifierScore": 0.561607,
+    "heuristicScore": 0.3935,
+    "blendedScore": 0.494364
+  },
+  {
+    "id": "r010",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.395091,
+      "medium": 0.560457,
+      "large": 0.044451
+    },
+    "classifierScore": 0.32468,
+    "heuristicScore": 0.399,
+    "blendedScore": 0.354408
+  },
+  {
+    "id": "r012",
+    "label": "large",
+    "probabilities": {
+      "small": 0.097939,
+      "medium": 0.068397,
+      "large": 0.833664
+    },
+    "classifierScore": 0.867862,
+    "heuristicScore": 0.8805,
+    "blendedScore": 0.872917
+  },
+  {
+    "id": "r017",
+    "label": "small",
+    "probabilities": {
+      "small": 0.669291,
+      "medium": 0.174681,
+      "large": 0.156028
+    },
+    "classifierScore": 0.243369,
+    "heuristicScore": 0.6685,
+    "blendedScore": 0.413421
+  },
+  {
+    "id": "r018",
+    "label": "large",
+    "probabilities": {
+      "small": 0.110614,
+      "medium": 0.196616,
+      "large": 0.692769
+    },
+    "classifierScore": 0.791078,
+    "heuristicScore": 0.8895,
+    "blendedScore": 0.830447
+  },
+  {
+    "id": "r024",
+    "label": "large",
+    "probabilities": {
+      "small": 0.11787,
+      "medium": 0.431859,
+      "large": 0.45027
+    },
+    "classifierScore": 0.6662,
+    "heuristicScore": 0.871,
+    "blendedScore": 0.74812
+  },
+  {
+    "id": "r026",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.209332,
+      "medium": 0.72649,
+      "large": 0.064178
+    },
+    "classifierScore": 0.427423,
+    "heuristicScore": 0.392,
+    "blendedScore": 0.413254
+  },
+  {
+    "id": "r028",
+    "label": "large",
+    "probabilities": {
+      "small": 0.050823,
+      "medium": 0.332352,
+      "large": 0.616825
+    },
+    "classifierScore": 0.783001,
+    "heuristicScore": 0.879,
+    "blendedScore": 0.821401
+  },
+  {
+    "id": "r031",
+    "label": "small",
+    "probabilities": {
+      "small": 0.630482,
+      "medium": 0.139916,
+      "large": 0.229602
+    },
+    "classifierScore": 0.29956,
+    "heuristicScore": 0.991,
+    "blendedScore": 0.576136
+  },
+  {
+    "id": "r034",
+    "label": "large",
+    "probabilities": {
+      "small": 0.340878,
+      "medium": 0.105287,
+      "large": 0.553835
+    },
+    "classifierScore": 0.606478,
+    "heuristicScore": 0.3845,
+    "blendedScore": 0.517687
+  },
+  {
+    "id": "r049",
+    "label": "small",
+    "probabilities": {
+      "small": 0.828989,
+      "medium": 0.120204,
+      "large": 0.050807
+    },
+    "classifierScore": 0.110909,
+    "heuristicScore": 0.384,
+    "blendedScore": 0.220145
+  },
+  {
+    "id": "r051",
+    "label": "large",
+    "probabilities": {
+      "small": 0.201064,
+      "medium": 0.332925,
+      "large": 0.466011
+    },
+    "classifierScore": 0.632473,
+    "heuristicScore": 0.3775,
+    "blendedScore": 0.530484
+  },
+  {
+    "id": "r053",
+    "label": "small",
+    "probabilities": {
+      "small": 0.784473,
+      "medium": 0.127604,
+      "large": 0.087923
+    },
+    "classifierScore": 0.151725,
+    "heuristicScore": 0.376,
+    "blendedScore": 0.241435
+  },
+  {
+    "id": "r054",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.252031,
+      "medium": 0.43279,
+      "large": 0.315179
+    },
+    "classifierScore": 0.531574,
+    "heuristicScore": 0.395,
+    "blendedScore": 0.476945
+  },
+  {
+    "id": "r056",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.122632,
+      "medium": 0.481326,
+      "large": 0.396042
+    },
+    "classifierScore": 0.636705,
+    "heuristicScore": 0.6125,
+    "blendedScore": 0.627023
+  },
+  {
+    "id": "r060",
+    "label": "large",
+    "probabilities": {
+      "small": 0.390405,
+      "medium": 0.352962,
+      "large": 0.256633
+    },
+    "classifierScore": 0.433114,
+    "heuristicScore": 0.3795,
+    "blendedScore": 0.411669
+  },
+  {
+    "id": "r065",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.322827,
+      "medium": 0.309923,
+      "large": 0.36725
+    },
+    "classifierScore": 0.522212,
+    "heuristicScore": 0.3935,
+    "blendedScore": 0.470727
+  },
+  {
+    "id": "r068",
+    "label": "small",
+    "probabilities": {
+      "small": 0.749885,
+      "medium": 0.176473,
+      "large": 0.073642
+    },
+    "classifierScore": 0.161879,
+    "heuristicScore": 0.2045,
+    "blendedScore": 0.178927
+  },
+  {
+    "id": "r069",
+    "label": "small",
+    "probabilities": {
+      "small": 0.653753,
+      "medium": 0.271949,
+      "large": 0.074298
+    },
+    "classifierScore": 0.210272,
+    "heuristicScore": 0.0485,
+    "blendedScore": 0.145563
+  },
+  {
+    "id": "r070",
+    "label": "large",
+    "probabilities": {
+      "small": 0.085141,
+      "medium": 0.087193,
+      "large": 0.827666
+    },
+    "classifierScore": 0.871262,
+    "heuristicScore": 0.6595,
+    "blendedScore": 0.786557
+  },
+  {
+    "id": "r072",
+    "label": "small",
+    "probabilities": {
+      "small": 0.551157,
+      "medium": 0.226791,
+      "large": 0.222052
+    },
+    "classifierScore": 0.335448,
+    "heuristicScore": 0.207,
+    "blendedScore": 0.284069
+  },
+  {
+    "id": "r080",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.157136,
+      "medium": 0.673522,
+      "large": 0.169342
+    },
+    "classifierScore": 0.506103,
+    "heuristicScore": 0.3945,
+    "blendedScore": 0.461462
+  },
+  {
+    "id": "r095",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.372476,
+      "medium": 0.481593,
+      "large": 0.145931
+    },
+    "classifierScore": 0.386728,
+    "heuristicScore": 0.0435,
+    "blendedScore": 0.249437
+  },
+  {
+    "id": "r097",
+    "label": "large",
+    "probabilities": {
+      "small": 0.076975,
+      "medium": 0.274546,
+      "large": 0.648479
+    },
+    "classifierScore": 0.785752,
+    "heuristicScore": 0.8895,
+    "blendedScore": 0.827251
+  },
+  {
+    "id": "r106",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.208311,
+      "medium": 0.427532,
+      "large": 0.364157
+    },
+    "classifierScore": 0.577923,
+    "heuristicScore": 0.613,
+    "blendedScore": 0.591954
+  },
+  {
+    "id": "r107",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.228471,
+      "medium": 0.424452,
+      "large": 0.347077
+    },
+    "classifierScore": 0.559303,
+    "heuristicScore": 0.389,
+    "blendedScore": 0.491182
+  },
+  {
+    "id": "r109",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.229807,
+      "medium": 0.652857,
+      "large": 0.117336
+    },
+    "classifierScore": 0.443765,
+    "heuristicScore": 0.387,
+    "blendedScore": 0.421059
+  },
+  {
+    "id": "r110",
+    "label": "large",
+    "probabilities": {
+      "small": 0.266584,
+      "medium": 0.350744,
+      "large": 0.382673
+    },
+    "classifierScore": 0.558044,
+    "heuristicScore": 0.378,
+    "blendedScore": 0.486027
+  },
+  {
+    "id": "r114",
+    "label": "large",
+    "probabilities": {
+      "small": 0.148672,
+      "medium": 0.140258,
+      "large": 0.71107
+    },
+    "classifierScore": 0.781199,
+    "heuristicScore": 0.3775,
+    "blendedScore": 0.61972
+  },
+  {
+    "id": "r116",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.219929,
+      "medium": 0.692238,
+      "large": 0.087833
+    },
+    "classifierScore": 0.433952,
+    "heuristicScore": 0.391,
+    "blendedScore": 0.416771
+  },
+  {
+    "id": "r117",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.23105,
+      "medium": 0.689652,
+      "large": 0.079299
+    },
+    "classifierScore": 0.424125,
+    "heuristicScore": 0.393,
+    "blendedScore": 0.411675
+  },
+  {
+    "id": "r119",
+    "label": "small",
+    "probabilities": {
+      "small": 0.390636,
+      "medium": 0.364577,
+      "large": 0.244786
+    },
+    "classifierScore": 0.427075,
+    "heuristicScore": 0.39,
+    "blendedScore": 0.412245
+  },
+  {
+    "id": "r120",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.13881,
+      "medium": 0.681273,
+      "large": 0.179918
+    },
+    "classifierScore": 0.520554,
+    "heuristicScore": 0.395,
+    "blendedScore": 0.470332
+  },
+  {
+    "id": "r122",
+    "label": "large",
+    "probabilities": {
+      "small": 0.055924,
+      "medium": 0.132268,
+      "large": 0.811808
+    },
+    "classifierScore": 0.877942,
+    "heuristicScore": 0.6575,
+    "blendedScore": 0.789765
+  },
+  {
+    "id": "r129",
+    "label": "small",
+    "probabilities": {
+      "small": 0.558622,
+      "medium": 0.392353,
+      "large": 0.049025
+    },
+    "classifierScore": 0.245201,
+    "heuristicScore": 0.273,
+    "blendedScore": 0.256321
+  },
+  {
+    "id": "r130",
+    "label": "small",
+    "probabilities": {
+      "small": 0.659838,
+      "medium": 0.23097,
+      "large": 0.109192
+    },
+    "classifierScore": 0.224677,
+    "heuristicScore": 0.2255,
+    "blendedScore": 0.225006
+  },
+  {
+    "id": "r131",
+    "label": "small",
+    "probabilities": {
+      "small": 0.841146,
+      "medium": 0.121863,
+      "large": 0.036991
+    },
+    "classifierScore": 0.097922,
+    "heuristicScore": 0.196,
+    "blendedScore": 0.137153
+  },
+  {
+    "id": "r132",
+    "label": "small",
+    "probabilities": {
+      "small": 0.837761,
+      "medium": 0.119634,
+      "large": 0.042604
+    },
+    "classifierScore": 0.102422,
+    "heuristicScore": 0.199,
+    "blendedScore": 0.141053
+  },
+  {
+    "id": "r137",
+    "label": "small",
+    "probabilities": {
+      "small": 0.818935,
+      "medium": 0.145038,
+      "large": 0.036027
+    },
+    "classifierScore": 0.108546,
+    "heuristicScore": 0.206,
+    "blendedScore": 0.147528
+  },
+  {
+    "id": "r138",
+    "label": "small",
+    "probabilities": {
+      "small": 0.862731,
+      "medium": 0.093328,
+      "large": 0.043941
+    },
+    "classifierScore": 0.090605,
+    "heuristicScore": 0.19,
+    "blendedScore": 0.130363
+  },
+  {
+    "id": "r140",
+    "label": "large",
+    "probabilities": {
+      "small": 0.077216,
+      "medium": 0.231355,
+      "large": 0.691428
+    },
+    "classifierScore": 0.807106,
+    "heuristicScore": 0.6485,
+    "blendedScore": 0.743663
+  },
+  {
+    "id": "r141",
+    "label": "large",
+    "probabilities": {
+      "small": 0.177806,
+      "medium": 0.174527,
+      "large": 0.647667
+    },
+    "classifierScore": 0.73493,
+    "heuristicScore": 0.3815,
+    "blendedScore": 0.593558
+  },
+  {
+    "id": "r149",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.129087,
+      "medium": 0.486072,
+      "large": 0.384841
+    },
+    "classifierScore": 0.627877,
+    "heuristicScore": 0.614,
+    "blendedScore": 0.622326
+  },
+  {
+    "id": "r155",
+    "label": "small",
+    "probabilities": {
+      "small": 0.760596,
+      "medium": 0.178657,
+      "large": 0.060747
+    },
+    "classifierScore": 0.150075,
+    "heuristicScore": 0.2125,
+    "blendedScore": 0.175045
+  },
+  {
+    "id": "r157",
+    "label": "small",
+    "probabilities": {
+      "small": 0.675624,
+      "medium": 0.237086,
+      "large": 0.08729
+    },
+    "classifierScore": 0.205833,
+    "heuristicScore": 0.1935,
+    "blendedScore": 0.2009
+  },
+  {
+    "id": "r159",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.266472,
+      "medium": 0.595281,
+      "large": 0.138247
+    },
+    "classifierScore": 0.435887,
+    "heuristicScore": 0.3975,
+    "blendedScore": 0.420532
+  },
+  {
+    "id": "r160",
+    "label": "large",
+    "probabilities": {
+      "small": 0.059047,
+      "medium": 0.200215,
+      "large": 0.740738
+    },
+    "classifierScore": 0.840846,
+    "heuristicScore": 0.661,
+    "blendedScore": 0.768907
+  },
+  {
+    "id": "r161",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.152159,
+      "medium": 0.762077,
+      "large": 0.085764
+    },
+    "classifierScore": 0.466802,
+    "heuristicScore": 0.4005,
+    "blendedScore": 0.440281
+  },
+  {
+    "id": "r162",
+    "label": "large",
+    "probabilities": {
+      "small": 0.083612,
+      "medium": 0.225902,
+      "large": 0.690486
+    },
+    "classifierScore": 0.803437,
+    "heuristicScore": 0.8785,
+    "blendedScore": 0.833462
+  },
+  {
+    "id": "r163",
+    "label": "medium",
+    "probabilities": {
+      "small": 0.224234,
+      "medium": 0.683427,
+      "large": 0.092339
+    },
+    "classifierScore": 0.434052,
+    "heuristicScore": 0.2165,
+    "blendedScore": 0.347031
+  },
+  {
+    "id": "r168",
+    "label": "large",
+    "probabilities": {
+      "small": 0.127873,
+      "medium": 0.193505,
+      "large": 0.678622
+    },
+    "classifierScore": 0.775374,
+    "heuristicScore": 0.6555,
+    "blendedScore": 0.727424
+  },
+  {
+    "id": "r180",
+    "label": "small",
+    "probabilities": {
+      "small": 0.519335,
+      "medium": 0.377599,
+      "large": 0.103066
+    },
+    "classifierScore": 0.291866,
+    "heuristicScore": 0.1995,
+    "blendedScore": 0.254919
+  },
+  {
+    "id": "r187",
+    "label": "large",
+    "probabilities": {
+      "small": 0.04648,
+      "medium": 0.12901,
+      "large": 0.82451
+    },
+    "classifierScore": 0.889015,
+    "heuristicScore": 0.8785,
+    "blendedScore": 0.884809
+  },
+  {
+    "id": "r188",
+    "label": "large",
+    "probabilities": {
+      "small": 0.044123,
+      "medium": 0.096278,
+      "large": 0.859599
+    },
+    "classifierScore": 0.907738,
+    "heuristicScore": 0.661,
+    "blendedScore": 0.809043
+  },
+  {
+    "id": "r189",
+    "label": "small",
+    "probabilities": {
+      "small": 0.832364,
+      "medium": 0.118124,
+      "large": 0.049512
+    },
+    "classifierScore": 0.108574,
+    "heuristicScore": 0.21,
+    "blendedScore": 0.149144
+  },
+  {
+    "id": "r197",
+    "label": "small",
+    "probabilities": {
+      "small": 0.611166,
+      "medium": 0.252603,
+      "large": 0.136232
+    },
+    "classifierScore": 0.262533,
+    "heuristicScore": 0.3785,
+    "blendedScore": 0.30892
+  }
+]

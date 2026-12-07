@@ -174,3 +174,38 @@
   - `--reset` flag on `ingest` was implemented and dry-run verified, but not executed destructively against the newly ingested `company_docs` collection so the live dataset stays ready for Phase 5/6.
 - Manual steps the person still has to do:
   - Review changes and commit (`git add -A && git commit -m "Phase 4 (4d): synthetic data, ingest script, and RAG access-control eval"`).
+
+## Phase 5 (lean 5a & 5b): LLM adapters, routing, sensitivity, escalation, and cost
+- Status: done
+- What was built:
+  - **Config & Deps:** pinned `numpy==2.5.5` and `scikit-learn==1.9.1` in `sidecar/requirements-dev.txt` (kept out of `sidecar/requirements.txt`); added `SMALL_TIER_PROVIDER`, `ADAPTER_TIMEOUT_MS`, `ADAPTER_MAX_RETRIES`, `HF_SPACE_TIMEOUT_MS` to `backend/src/config/env.js`, `backend/.env.example`, and `README.md`; added `priceCheckedAt: "2026-12-04"` to `backend/src/config/models.json`.
+  - **Part A — Adapters, Registry & Space (`backend/src/adapters/llm/`, `space/`):**
+    - `errors.js` & `interface.js`: typed `AdapterTimeoutError`, `AdapterRateLimitError`, `AdapterAuthError`, `AdapterError` (never including prompt text or secrets) and unified `generate` return shape `{ text, tokensIn, tokensOut, latencyMs, model, provider }`.
+    - `mock.js`: deterministic mock echoing last user placeholders, `ceil(chars/4)` tokens, `maxTokens` cap, and test hooks (`simulateError`, `simulateTimeout`, `simulateEmpty`, `simulateRefusal`, `fixedResponse`).
+    - `gemini.js`: `@google/genai` adapter mapping system messages to `systemInstruction`, minimal thinking via `thinkingConfig` (`thinkingBudget: 0` for `gemini-2.5*`, `ThinkingLevel.MINIMAL` for `gemini-3*lite*`, `ThinkingLevel.LOW` for other `gemini-3*`), `tokensOut = candidatesTokenCount + thoughtsTokenCount`, `ADAPTER_TIMEOUT_MS`, exponential backoff retries on 429/5xx up to `ADAPTER_MAX_RETRIES`.
+    - `hfSpace.js`: OpenAI-compatible `POST {HF_SPACE_URL}/v1/chat/completions` with `Authorization: Bearer`, `HF_SPACE_TIMEOUT_MS` (120s), single 503 cold-start retry.
+    - `registry.js`: `getAdapter(tier)` honoring `LLM_MODE`, `SMALL_TIER_PROVIDER`, `MODEL_*` overrides, `selfHosted` flags, and fail-fast config checks.
+    - `space/Dockerfile` & `space/README.md`: `ghcr.io/ggml-org/llama.cpp:server` downloading HEAD-verified `Qwen2.5-1.5B-Instruct` Q4_K_M GGUF (~1.04 GB) on port `7860` with `--api-key "$API_TOKEN"`, plus `backend/scripts/test-space.js` (`npm run test:space`).
+  - **Part B — Routing, Sensitivity, Escalation & Cost:**
+    - `data/eval/routing.jsonl` (200 prompts: 70 `small`, 65 `medium`, 65 `large`, 20+ keyword-misleading hard cases), deterministic 70/30 `data/eval/routing_split.json`, `backend/scripts/embed-routing-data.js` (`embed:routing`) -> `data/eval/routing_embeddings.json` (200 live `gemini-embedding-001` vectors).
+    - `scripts/train_router.py`: CV-selected multinomial `LogisticRegression` (`C=3.0`, 5-fold train CV `0.900`), exported `backend/src/config/router_weights.json`, `data/eval/routing_heldout_predictions.json`, and `data/eval/routing_report.md` (held-out accuracy: heuristic `66.1%`, classifier `88.1%`, 0.6/0.4 blended `81.4%`).
+    - `backend/src/config/{routingKeywords,sensitivity}.js` and `backend/src/services/routing/{heuristic,classifier,sensitivity,router,escalation,cost,index}.js`: clamped heuristic + `taskType`, softmax classifier with safe fallback (`maxDiff=4.97e-7` vs Python), policy-driven blend/thresholds, noisy-OR sensitivity forcing to `small`, `runWithEscalation` (error/timeout/empty/<15 chars/refusal; forced never leaves `small`), and `computeCost` / `computeEscalationCost` using `models.json` prices.
+  - **Verification:** `backend/tests/{llmAdapters,routing}.test.js`, `backend/scripts/{verify-phase5,verify-phase5-live,demo-phase5}.js`.
+- How to run and verify:
+  - `npm.cmd --prefix backend run embed:routing`
+  - `sidecar\.venv\Scripts\python.exe scripts/train_router.py`
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase5`
+  - `npm.cmd --prefix backend run demo:phase5`
+  - `npm.cmd --prefix backend run verify:phase5:live`
+- Tests: 111 / 0 (backend Vitest, 16 files) + 38 / 0 (sidecar pytest) + 9 / 0 checks (`verify:phase5`) + 0 ESLint errors
+- Deviations from spec:
+  - Lean prototype scope per user instruction: omitted response cache, OpenAI/Ollama adapters, chat pipeline, routes, and UI.
+  - For Gemini 3.x models, `ThinkingLevel.MINIMAL` is used for `gemini-3*lite*` and `ThinkingLevel.LOW` for non-lite `gemini-3*` (`gemini-3.7-flash` rejects `MINIMAL` with HTTP 400).
+- Known issues and open questions:
+  - Hugging Face Docker Space (`space/`) was not built/deployed locally (per instructions; requires manual HF Space deploy).
+  - Live `verify:phase5:live` passed for `router_weights.json` match and `medium` (`gemini-3.5-flash-lite`); `large` (`gemini-3.7-flash`) returned transient upstream HTTP 503 ("high demand") during testing.
+- Manual steps the person still has to do:
+  - Re-run `npm.cmd --prefix backend run verify:phase5:live` when Gemini's `gemini-3.7-flash` 503 demand spike clears.
+  - Deploy `space/` to Hugging Face, set `API_TOKEN` secret and `HF_SPACE_URL` in `backend/.env`, and test with `npm.cmd --prefix backend run test:space`.
+  - Review changes and commit (`git add -A && git commit -m "Phase 5 (lean): LLM adapters, router training, sensitivity, escalation, and cost"`).

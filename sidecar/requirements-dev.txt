@@ -1,0 +1,3 @@
+# Offline training dependencies (not installed in the deployed sidecar container)
+numpy==2.5.5
+scikit-learn==1.9.1

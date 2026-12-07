@@ -1,0 +1,200 @@
+{"id": "r001", "text": "Draft a polite decline message to a vendor whose hosting quote exceeded our quarterly budget.", "label": "medium"}
+{"id": "r002", "text": "Summarize the attached service catalog so a new engineer knows who owns each microservice.", "label": "medium"}
+{"id": "r003", "text": "Summarize the attached open-source guide into a 5-item checklist for pull request authors.", "label": "medium"}
+{"id": "r004", "text": "Translate 'Please find the attached document' into Spanish.", "label": "small"}
+{"id": "r005", "text": "Extract the invoice number from: Payment due for INV-88412 by end of month.", "label": "small"}
+{"id": "r006", "text": "Explain the difference between masking and redacting an entity in a generated response.", "label": "medium"}
+{"id": "r007", "text": "Analyze the interactions between the own-input de-masking rule and shared session vaults when a user pastes confidential retrieved text back into a follow-up prompt, and design a safeguard.", "label": "large"}
+{"id": "r008", "text": "List and briefly explain the four user roles in Nimbus's access-control model.", "label": "medium"}
+{"id": "r009", "text": "Perform a root-cause analysis of Incident INC-2041 and design a comprehensive prevention roadmap covering secret scanning, credential rotation, and IAM least privilege.", "label": "large"}
+{"id": "r010", "text": "Write a brief thank-you note to <PERSON_1> and the HR team for coordinating Hyderabad orientation.", "label": "medium"}
+{"id": "r011", "text": "Lowercase every word in this sentence: STRATEGIC ARCHITECTURE COMPARISON AND RISK EVALUATION FOR <CLIENT_1>.", "label": "small"}
+{"id": "r012", "text": "Design an end-to-end architecture for zero-downtime migration of Project Falcon's billing service to Go, including rollback criteria and load-testing milestones.", "label": "large"}
+{"id": "r013", "text": "Summarize the main changes in the attached hybrid work guidelines for remote contractors.", "label": "medium"}
+{"id": "r014", "text": "Compare paragraph-based chunking with fixed character-window chunking for policy documents.", "label": "medium"}
+{"id": "r015", "text": "Turn this comma list into markdown bullets: PDF, DOCX, PPTX, XLSX, CSV.", "label": "small"}
+{"id": "r016", "text": "Fix punctuation here: hello <PERSON_1> can you review <PROJECT_CODE_1> today", "label": "small"}
+{"id": "r017", "text": "Fix the two typos in this architecture summary without rewriting it: The microservices desgin for <PROJECT_CODE_1> supports horizontal scaling and automated failover accross two availability zones.", "label": "small"}
+{"id": "r018", "text": "Analyze the bottlenecks in synchronous document ingestion for 200-page PDFs and design an asynchronous queue architecture with backpressure, retries, and partial-failure recovery.", "label": "large"}
+{"id": "r019", "text": "Summarize the attached 3-year contract and tell me whether we should renegotiate or walk away.", "label": "large"}
+{"id": "r020", "text": "Should we deprecate NimbusFlow v1 next quarter?", "label": "large"}
+{"id": "r021", "text": "Summarize the key takeaways from the attached HR referral guide for our team newsletter.", "label": "medium"}
+{"id": "r022", "text": "Convert INR 15,000 to words.", "label": "small"}
+{"id": "r023", "text": "Analyze the interaction between rate limiting, retry backoff, and tier escalation under a Gemini API outage, and design circuit breakers to prevent cascading timeouts.", "label": "large"}
+{"id": "r024", "text": "Compare the total cost of ownership of Qdrant Cloud, managed OpenSearch, and pgvector over 3 years for 10 million enterprise chunks, and justify a recommendation.", "label": "large"}
+{"id": "r025", "text": "Fix spelling: The deploymnt pipeline suceeded without any erors.", "label": "small"}
+{"id": "r026", "text": "Draft a concise response to an employee asking how annual leave carry-forward works.", "label": "medium"}
+{"id": "r027", "text": "Analyze our Q2 sales pipeline across Kestrel Logistics, Brightwave Retail, and Orion Health Systems, identify concentration risks, and propose a mitigation strategy for Finance and Sales leadership.", "label": "large"}
+{"id": "r028", "text": "Analyze the trade-offs of per-session versus per-user encryption vaults for multi-turn enterprise chat, including memory footprint, cross-chat reference, and breach blast radius.", "label": "large"}
+{"id": "r029", "text": "Draft a customer-facing FAQ answer explaining NimbusFlow's Starter and Enterprise tiers.", "label": "medium"}
+{"id": "r030", "text": "Convert '2026-12-07' into 'December 7, 2026' format.", "label": "small"}
+{"id": "r031", "text": "Fix the spelling and punctuation in this long strategy analysis paragraph without changing any facts or adding commentary: Our quarterly strategy plan for <CLIENT_1> and <PROJECT_CODE_1> was reviewd by <PERSON_1> during the Hyderabad offsit meeting where every team member agreed that the migration timetable should remain unchangd until the Q3 budget audit is finalized by Finance.", "label": "small"}
+{"id": "r032", "text": "Define what a JWT token is in two sentences.", "label": "small"}
+{"id": "r033", "text": "Design a safe document reclassification workflow for admins that handles concurrent user queries, Qdrant payload consistency, MongoDB sync failures, and audit trail integrity.", "label": "large"}
+{"id": "r034", "text": "Fix our Q3 budget shortfall without cutting Project Falcon headcount.", "label": "large"}
+{"id": "r035", "text": "Forecast Nimbus Tech Solutions' annual LLM API spend under three traffic growth scenarios and recommend optimal routing thresholds to maximize savings without hurting answer quality.", "label": "large"}
+{"id": "r036", "text": "List the days of the week in reverse order.", "label": "small"}
+{"id": "r037", "text": "Evaluate how different chunking strategies (semantic, hierarchical, fixed-window with overlap) affect both RAG recall and sensitive-entity leakage risk across mixed enterprise formats.", "label": "large"}
+{"id": "r038", "text": "Draft an email to <PERSON_1> requesting approval for a 15 percent discount on a <CLIENT_1> deal.", "label": "medium"}
+{"id": "r039", "text": "Define what an SLA means in one sentence.", "label": "small"}
+{"id": "r040", "text": "Summarize the attached meeting transcript and list who owns each action item.", "label": "medium"}
+{"id": "r041", "text": "Analyze the governance implications of allowing admins to edit entity visibility policies at runtime and design approval workflows, versioning, and instant rollback mechanisms.", "label": "large"}
+{"id": "r042", "text": "Compare the NimbusFlow Starter plan and Growth plan features for a mid-size retail prospect.", "label": "medium"}
+{"id": "r043", "text": "Analyze the ethical, legal, and technical risks of sending masked prompts containing contextual quasi-identifiers to external LLM APIs, and propose mitigation policies.", "label": "large"}
+{"id": "r044", "text": "Evaluate how to architect a privacy-preserving analytics dashboard that aggregates entity counts, blocked chunks, and cost savings without ever exposing underlying user prompts.", "label": "large"}
+{"id": "r045", "text": "Explain why spreadsheet rows should never be split across chunk boundaries during RAG ingestion.", "label": "medium"}
+{"id": "r046", "text": "Propose a 12-month platform engineering strategy for NimbusFlow covering observability, automated canary rollouts, and disaster recovery across two cloud regions.", "label": "large"}
+{"id": "r047", "text": "Evaluate the statistical reliability of a 200-prompt routing benchmark and design a stratified sampling and active-learning plan to expand it to 2,000 prompts.", "label": "large"}
+{"id": "r048", "text": "Design a scalable company dictionary matching engine that supports 50,000 aliases, fuzzy typos, and multi-word client names without degrading sidecar /detect latency.", "label": "large"}
+{"id": "r049", "text": "Spell-check this sentence: Our recieveables team updated the ledger.", "label": "small"}
+{"id": "r050", "text": "Analyze why NER recall on Indian personal names and internal project codes lags behind regex detectors, and propose an iterative improvement plan balancing false positives and latency.", "label": "large"}
+{"id": "r051", "text": "Can we safely open-source our internal masking library?", "label": "large"}
+{"id": "r052", "text": "Design an automated regression gate in CI that blocks merges if retrieval leakage exceeds zero, detection F1 drops by more than 2 percent, or p95 latency regresses.", "label": "large"}
+{"id": "r053", "text": "What city is Nimbus Tech Solutions headquartered in?", "label": "small"}
+{"id": "r054", "text": "Draft a meeting agenda for a 30-minute QBR prep call with <PERSON_1> regarding <CLIENT_1>.", "label": "medium"}
+{"id": "r055", "text": "Extract the date from this attached receipt text: Paid on 14 Nov 2026 at Hyderabad.", "label": "small"}
+{"id": "r056", "text": "Compare short-lived JWTs with long-lived session tokens for an internal admin portal.", "label": "medium"}
+{"id": "r057", "text": "Define 'PII' in one short sentence.", "label": "small"}
+{"id": "r058", "text": "Explain what Verhoeff and Luhn checksums catch when validating IDs and payment cards.", "label": "medium"}
+{"id": "r059", "text": "Design a role-comparison architecture for /api/chat/compare that shares detection and masking safely across all four roles without cross-contaminating session vaults or audit trails.", "label": "large"}
+{"id": "r060", "text": "Should Finance tighten the 20 percent manager discount cap?", "label": "large"}
+{"id": "r061", "text": "Draft a polite follow-up email to <CLIENT_1> after yesterday's product demo with <PERSON_1>.", "label": "medium"}
+{"id": "r062", "text": "Extract the client name from: Renewal call scheduled with <CLIENT_1> next Tuesday.", "label": "small"}
+{"id": "r063", "text": "Design a comprehensive disaster recovery drill for NimbusFlow's billing service rewrite on Project Falcon, specifying RTO, RPO, failover steps, and verification metrics.", "label": "large"}
+{"id": "r064", "text": "Draft a short onboarding welcome email from <PERSON_1> to a new Sales representative.", "label": "medium"}
+{"id": "r065", "text": "Explain how exponential backoff with jitter helps handle HTTP 429 rate-limit responses.", "label": "medium"}
+{"id": "r066", "text": "Design a comprehensive red-team evaluation framework covering cross-department data exfiltration, placeholder inference attacks, and policy tampering, with quantitative pass/fail criteria.", "label": "large"}
+{"id": "r067", "text": "Analyze the attached three quarterly reports from Finance, HR, and Engineering to identify conflicting budget assumptions and draft an executive reconciliation memo.", "label": "large"}
+{"id": "r068", "text": "Extract the ticket ID from: Follow up on INC-2041 with security desk.", "label": "small"}
+{"id": "r069", "text": "Format these three action items as a numbered list: Update docs, notify <PERSON_1>, close ticket.", "label": "small"}
+{"id": "r070", "text": "Analyze how discount exceptions above 20 percent affect 3-year contract profitability on enterprise accounts like <CLIENT_1>, and propose revised guardrails for Sales and Finance.", "label": "large"}
+{"id": "r071", "text": "Design an end-to-end cost-attribution and chargeback model for Nimbus departments using Sentinel, accounting for baseline large-tier costs, escalations, and shared infrastructure.", "label": "large"}
+{"id": "r072", "text": "What programming language is Project Falcon using for the billing rewrite?", "label": "small"}
+{"id": "r073", "text": "Compare in-memory multer uploads with writing uploaded files to local disk.", "label": "medium"}
+{"id": "r074", "text": "Create a phased 6-month enterprise security compliance roadmap to prepare NimbusFlow for SOC 2 Type II and ISO 27001 audits, including engineering effort estimates and key risks.", "label": "large"}
+{"id": "r075", "text": "Extract the employee ID from: Onboarding ticket for <PERSON_1> (<EMPLOYEE_ID_1>).", "label": "small"}
+{"id": "r076", "text": "Explain how payload indexes in Qdrant speed up filtered vector queries.", "label": "medium"}
+{"id": "r077", "text": "Draft a short project kickoff memo for <PROJECT_CODE_2> introducing the team and timeline.", "label": "medium"}
+{"id": "r078", "text": "Remove all extra spaces and line breaks from this pasted text:   Compare   Q1   and   Q2   strategy   notes   for   <CLIENT_1>   prepared   by   <PERSON_1>   in   Hyderabad.  ", "label": "small"}
+{"id": "r079", "text": "Make this Slack message friendlier: Your PR has three bugs.", "label": "small"}
+{"id": "r080", "text": "Explain the purpose of HMAC-SHA256 lookups in a privacy vault without exposing plaintext.", "label": "medium"}
+{"id": "r081", "text": "Analyze how changing HR's confidential salary band visibility in the policy editor ripples through retrieval, masking, de-masking, and audit logs, and design safe rollout guardrails.", "label": "large"}
+{"id": "r082", "text": "Analyze the organizational impact of reducing 15 roles on Project Falcon in Q2 and design a redeployment and knowledge-transfer plan across Project Heron and Project Lotus.", "label": "large"}
+{"id": "r083", "text": "How should we respond if Kestrel Logistics walks away?", "label": "large"}
+{"id": "r084", "text": "Analyze the attached postmortem, vendor ledger, and security review together to prioritize the top five engineering investments for Q4 with clear ROI justification.", "label": "large"}
+{"id": "r085", "text": "Compare bcrypt cost factor 4 in tests versus 12 in production.", "label": "medium"}
+{"id": "r086", "text": "Summarize the key responsibilities listed in the attached code of conduct handbook.", "label": "medium"}
+{"id": "r087", "text": "Why did enterprise churn spike in Q2?", "label": "large"}
+{"id": "r088", "text": "Format this pasted CSV row as key-value pairs on one line: Department,Quarter,StrategyOwner,Budget | Finance,Q3,<PERSON_1>,<AMOUNT_1>.", "label": "small"}
+{"id": "r089", "text": "What is the Q3 corporate travel budget cap?", "label": "small"}
+{"id": "r090", "text": "Explain the trade-off between chunk size and overlap ratio in two short paragraphs.", "label": "medium"}
+{"id": "r091", "text": "Write a 1-paragraph executive summary of the attached platform security review.", "label": "medium"}
+{"id": "r092", "text": "Write a structured email summarizing the attached <CLIENT_1> contract milestones for <PERSON_1>.", "label": "medium"}
+{"id": "r093", "text": "Translate 'Welcome to Nimbus Tech Solutions' into Spanish.", "label": "small"}
+{"id": "r094", "text": "Draft a reminder email to department managers about submitting Q3 travel forecasts on time.", "label": "medium"}
+{"id": "r095", "text": "Summarize the attached quarterly vendor ledger in 4 bullet points for our Finance sync.", "label": "medium"}
+{"id": "r096", "text": "Analyze the compliance and contractual risks if a production database credential leak like INC-2041 impacts Orion Health Systems, and draft a legal-engineering response playbook.", "label": "large"}
+{"id": "r097", "text": "Compare three multi-tenant vector database isolation strategies (shared collection with payload filters, collection-per-tenant, cluster-per-tenant) and recommend one for NimbusFlow's enterprise tier.", "label": "large"}
+{"id": "r098", "text": "Summarize and compare the two leave carry-forward options in this attached HR memo.", "label": "medium"}
+{"id": "r099", "text": "Draft a clear Slack update announcing scheduled maintenance for NimbusFlow this Saturday night.", "label": "medium"}
+{"id": "r100", "text": "Compare feature hashing with dense neural embeddings for local unit testing.", "label": "medium"}
+{"id": "r101", "text": "Define 'rate limiting' in one sentence.", "label": "small"}
+{"id": "r102", "text": "Extract only the email address from this line: Reach out to <PERSON_1> at <EMAIL_1> before Friday.", "label": "small"}
+{"id": "r103", "text": "Analyze potential side-channel leaks in Server-Sent Events streaming (timing, token counts, blocked-chunk counts) and recommend mitigations for non-admin users.", "label": "large"}
+{"id": "r104", "text": "What is the employee referral bonus amount and when is it paid?", "label": "small"}
+{"id": "r105", "text": "Rewrite this apology in one sentence: Sorry for the late reply.", "label": "small"}
+{"id": "r106", "text": "Compare REST and Server-Sent Events for streaming pipeline updates in a web dashboard.", "label": "medium"}
+{"id": "r107", "text": "Explain how MongoDB TTL indexes automatically expire temporary vault sessions.", "label": "medium"}
+{"id": "r108", "text": "Evaluate how masking entities before query embedding affects retrieval recall on name-heavy queries, and design a controlled experiment to measure the precision-privacy trade-off.", "label": "large"}
+{"id": "r109", "text": "Write a structured release note for our new DOCX and XLSX document parser.", "label": "medium"}
+{"id": "r110", "text": "How do we prevent another credential leak like INC-2041?", "label": "large"}
+{"id": "r111", "text": "Define 'latency' in under 20 words.", "label": "small"}
+{"id": "r112", "text": "Write a structured bug report based on these notes: upload failed with 422 on an encrypted PDF.", "label": "medium"}
+{"id": "r113", "text": "Correct the typos in this note: Plese confrim the meetng time for tomorow.", "label": "small"}
+{"id": "r114", "text": "What breaks first if our user base grows 10x overnight?", "label": "large"}
+{"id": "r115", "text": "List the hidden single points of failure in our current NimbusFlow stack and prioritize which to fix first.", "label": "large"}
+{"id": "r116", "text": "Write a short weekly digest summarizing updates from HR, Finance, and Engineering.", "label": "medium"}
+{"id": "r117", "text": "Write a brief handoff note for <PERSON_2> covering open tasks on NimbusFlow this week.", "label": "medium"}
+{"id": "r118", "text": "How many maintainers must review an open-source contribution at Nimbus?", "label": "small"}
+{"id": "r119", "text": "How many days per week can employees work from home under our hybrid guidelines?", "label": "small"}
+{"id": "r120", "text": "Explain how deterministic point IDs prevent duplicate chunks when re-ingesting a document.", "label": "medium"}
+{"id": "r121", "text": "Design a defense-in-depth strategy against prompt injection hidden inside uploaded DOCX and PDF documents, detailing detection, prompt isolation, and output verification layers.", "label": "large"}
+{"id": "r122", "text": "Design a zero-trust deployment blueprint for Sentinel across Vercel, Render, MongoDB Atlas, Qdrant Cloud, and Hugging Face Spaces with secret rotation and least-privilege IAM.", "label": "large"}
+{"id": "r123", "text": "Define 'cosine similarity' in one plain sentence.", "label": "small"}
+{"id": "r124", "text": "Compare JSON and CSV as export formats for the admin audit log.", "label": "medium"}
+{"id": "r125", "text": "Compare single-pass placeholder replacement with multi-pass string substitution.", "label": "medium"}
+{"id": "r126", "text": "Explain why AES-256-GCM is preferred over AES-CBC for encrypting sensitive vault values.", "label": "medium"}
+{"id": "r127", "text": "Explain how Nimbus's hybrid work policy interacts with core collaboration days for product teams.", "label": "medium"}
+{"id": "r128", "text": "Convert the following long executive forecast into three plain bullet points with no extra analysis: During the third quarter Nimbus Tech Solutions expanded NimbusFlow deployments across Brightwave Retail and Orion Health Systems while maintaining strict compliance reviews, onboarding forty new engineers in Hyderabad, and completing automated backup verification across staging environments.", "label": "small"}
+{"id": "r129", "text": "Translate this attached paragraph into simple Hindi without summarizing or analyzing it: All employees must complete annual security awareness training before the end of March and submit confirmation to HR.", "label": "small"}
+{"id": "r130", "text": "Shorten this subject line to under 6 words: Quarterly Update Regarding Upcoming Engineering Maintenance Window.", "label": "small"}
+{"id": "r131", "text": "Translate 'Thank you for your patience' into French.", "label": "small"}
+{"id": "r132", "text": "Fix grammar: Each of the engineers were assigned a laptop.", "label": "small"}
+{"id": "r133", "text": "Summarize the attached slide deck for <PROJECT_CODE_1> into five talking points for leadership.", "label": "medium"}
+{"id": "r134", "text": "Analyze the root cause of Kestrel Logistics' renewal risk across Finance, Sales, and Engineering records, and recommend a 90-day retention plan with trade-offs.", "label": "large"}
+{"id": "r135", "text": "Summarize the attached pricing deck for a new sales intern preparing for call shadowing.", "label": "medium"}
+{"id": "r136", "text": "Compare the pros and cons of using mock adapters versus live API calls during CI testing.", "label": "medium"}
+{"id": "r137", "text": "Fix grammar in this sentence: The team have finish the report yesterday.", "label": "small"}
+{"id": "r138", "text": "Convert '14:30' to 12-hour AM/PM format.", "label": "small"}
+{"id": "r139", "text": "Draft a structured incident communication email for internal stakeholders (no secret details).", "label": "medium"}
+{"id": "r140", "text": "Conduct a threat model of the Gateway-to-Sidecar boundary and design authentication, network isolation, and input-validation controls for each attack vector.", "label": "large"}
+{"id": "r141", "text": "Is rewriting the billing service in Go worth the schedule risk?", "label": "large"}
+{"id": "r142", "text": "Rewrite this bullet to start with a strong verb: Was responsible for database backups.", "label": "small"}
+{"id": "r143", "text": "Turn these two lines into bullet points: Deploy backend. Run smoke tests.", "label": "small"}
+{"id": "r144", "text": "Compare regex-based entity detection with NER models like spaCy on Indian identifiers.", "label": "medium"}
+{"id": "r145", "text": "Evaluate the pros and cons of embedding document chunks raw versus masked in an enterprise RAG gateway, and design a migration path to self-hosted embeddings.", "label": "large"}
+{"id": "r146", "text": "Format these names as a comma-separated list: <PERSON_1>, <PERSON_2>, <PERSON_3>.", "label": "small"}
+{"id": "r147", "text": "Draft a brief explanation of why our Q3 travel policy caps domestic hotel rates.", "label": "medium"}
+{"id": "r148", "text": "Rewrite 'We will get back to you soon' more formally.", "label": "small"}
+{"id": "r149", "text": "Compare synchronous document ingestion with background job queues for a small prototype.", "label": "medium"}
+{"id": "r150", "text": "Fix grammar: Neither <PERSON_1> nor <PERSON_2> have signed the form.", "label": "small"}
+{"id": "r151", "text": "What is the published Starter plan price for NimbusFlow per month?", "label": "small"}
+{"id": "r152", "text": "What is the maximum discount a sales representative may approve?", "label": "small"}
+{"id": "r153", "text": "List the four departments at Nimbus Tech Solutions.", "label": "small"}
+{"id": "r154", "text": "Evaluate the failure modes of our three-tier escalation chain when the self-hosted small model is overloaded, and design a resilient degradation strategy that preserves the sensitivity boundary.", "label": "large"}
+{"id": "r155", "text": "Extract the project code name from: Status update for <PROJECT_CODE_1> milestone two.", "label": "small"}
+{"id": "r156", "text": "Rewrite this in active voice: The pull request was approved by <PERSON_1>.", "label": "small"}
+{"id": "r157", "text": "Define RBAC in plain English in under 25 words.", "label": "small"}
+{"id": "r158", "text": "Count how many times the word 'plan' appears in this paragraph: The strategic plan aligns with our quarterly plan for <CLIENT_1> and the backup migration plan drafted by <PERSON_1>.", "label": "small"}
+{"id": "r159", "text": "Write a concise status update for <PROJECT_CODE_1> covering progress, blockers, and next steps.", "label": "medium"}
+{"id": "r160", "text": "Compare logistic regression on query embeddings, small transformer classifiers, and LLM-as-a-router for prompt complexity routing across accuracy, latency, maintainability, and cost.", "label": "large"}
+{"id": "r161", "text": "Draft a structured email to <PERSON_1> explaining the onboarding timeline for a new Engineering hire.", "label": "medium"}
+{"id": "r162", "text": "Evaluate three approaches to handling scanned PDFs and OCR latency in the sidecar without blocking text-only document parsing, and recommend an architecture.", "label": "large"}
+{"id": "r163", "text": "Summarize the travel reimbursement rules and daily limits from the attached Finance document.", "label": "medium"}
+{"id": "r164", "text": "Extract only the speaker's name from this long attached design proposal: After evaluating three competing architectures and modeling five-year cloud cost trade-offs for NimbusFlow, the attached 12-page technical recommendation was authored by <PERSON_1> on behalf of the platform team.", "label": "small"}
+{"id": "r165", "text": "Write a concise explanation of why high-sensitivity prompts are forced to the self-hosted tier.", "label": "medium"}
+{"id": "r166", "text": "Explain how constant-time string comparison prevents timing attacks on internal API keys.", "label": "medium"}
+{"id": "r167", "text": "Evaluate the operational risks of relying on a sleeping free-tier Hugging Face Space during live demos and formulate a multi-layered fallback strategy with latency budgets.", "label": "large"}
+{"id": "r168", "text": "Propose a complete technical and business plan to onboard 5,000 enterprise users onto NimbusFlow over four quarters, detailing infrastructure scaling and support staffing.", "label": "large"}
+{"id": "r169", "text": "Evaluate whether Nimbus should unbundle NimbusFlow's Starter, Growth, and Enterprise pricing tiers based on discount approval trends and customer churn signals.", "label": "large"}
+{"id": "r170", "text": "Compare vector search using cosine similarity versus Euclidean distance for normalized embeddings.", "label": "medium"}
+{"id": "r171", "text": "Extract only the meeting date from this lengthy root-cause postmortem excerpt: Following the multi-region architecture review and trade-off evaluation led by <PERSON_1> regarding <PROJECT_CODE_1>, the reliability working group convened on 18 October 2026 to document mitigation steps, vendor escalations, and long-term design recommendations across all production clusters.", "label": "small"}
+{"id": "r172", "text": "Fix capitalization: the nimbusflow starter tier includes email support.", "label": "small"}
+{"id": "r173", "text": "What is the target release month for Project Falcon's billing service?", "label": "small"}
+{"id": "r174", "text": "List three common HTTP status codes for client errors.", "label": "small"}
+{"id": "r175", "text": "Explain how the own-input rule works when de-masking an employee's own prompt.", "label": "medium"}
+{"id": "r176", "text": "Explain why we keep embeddings and prompt text out of application logs.", "label": "medium"}
+{"id": "r177", "text": "Extract the amount from: Approved reimbursement of <AMOUNT_1> for Hyderabad trip.", "label": "small"}
+{"id": "r178", "text": "Create a root-cause investigation plan for intermittent 503 errors between the Render backend, MongoDB Atlas, and Qdrant Cloud, including instrumentation and SLO definitions.", "label": "large"}
+{"id": "r179", "text": "How many paid annual leave days do Nimbus employees receive per year?", "label": "small"}
+{"id": "r180", "text": "Rewrite 'Can u send the deck asap?' for an executive email.", "label": "small"}
+{"id": "r181", "text": "Evaluate the trade-offs between deterministic synthetic evaluation datasets and live production shadow traffic for tuning Sentinel's complexity and sensitivity thresholds.", "label": "large"}
+{"id": "r182", "text": "Evaluate how to extend Sentinel's 3-tier routing model to support multimodal attachments (images, charts, slide decks) while enforcing sensitivity-aware routing.", "label": "large"}
+{"id": "r183", "text": "Evaluate the strategic trade-offs between self-hosting a 3B quantized LLM on CPU versus routing masked prompts to a hosted medium model, factoring in latency, privacy, and cost.", "label": "large"}
+{"id": "r184", "text": "Is our hybrid work policy hurting Project Falcon's delivery speed?", "label": "large"}
+{"id": "r185", "text": "Develop a cross-functional executive strategy to turn Kestrel Logistics from a high-risk renewal into a multi-year expansion, coordinating Engineering deliverables and Sales concessions.", "label": "large"}
+{"id": "r186", "text": "Draft a short internal announcement reminding staff about the open-source contribution review rules.", "label": "medium"}
+{"id": "r187", "text": "Design a fine-grained audit log retention and tamper-evidence architecture for Sentinel that satisfies enterprise compliance while staying within free-tier MongoDB Atlas limits.", "label": "large"}
+{"id": "r188", "text": "Design a multi-stage evaluation harness that benchmarks detection F1, RAG access-control leakage, routing accuracy, cost savings, and end-to-end latency in one reproducible pipeline.", "label": "large"}
+{"id": "r189", "text": "Extract the phone number from this signature: <PERSON_1>, Operations, <PHONE_1>.", "label": "small"}
+{"id": "r190", "text": "Rewrite this sentence to sound slightly more polite: Send me the file now.", "label": "small"}
+{"id": "r191", "text": "Capitalize the title properly: guide to securing enterprise ai gateways.", "label": "small"}
+{"id": "r192", "text": "Explain the difference between Public, Internal, and Confidential document classifications at Nimbus.", "label": "medium"}
+{"id": "r193", "text": "Summarize the attached Q3 travel expense policy so new managers know what receipts to check.", "label": "medium"}
+{"id": "r194", "text": "Explain how role-based retrieval filtering prevents an intern from seeing confidential HR documents.", "label": "medium"}
+{"id": "r195", "text": "Design a key-rotation strategy for VAULT_MASTER_KEY and HKDF subkeys that allows decrypting active 24-hour sessions without downtime or plaintext exposure.", "label": "large"}
+{"id": "r196", "text": "Format this JSON key into camelCase: classification_level.", "label": "small"}
+{"id": "r197", "text": "What is the maximum discount a sales manager can approve?", "label": "small"}
+{"id": "r198", "text": "Compare rule-based heuristic routing, embedding-based classification, and hybrid blending across edge cases, and explain how to calibrate thresholds using ROC/PR curves.", "label": "large"}
+{"id": "r199", "text": "Remove duplicate items from this list: HR, Finance, HR, Engineering, Sales, Finance.", "label": "small"}
+{"id": "r200", "text": "Translate 'Confidential internal memo' into German.", "label": "small"}

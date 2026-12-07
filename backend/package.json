@@ -21,6 +21,11 @@
     "verify:phase4c:live": "node scripts/verify-phase4c-live.js",
     "verify:phase4d": "node scripts/verify-phase4d.js",
     "verify:rag": "node scripts/verify-rag-access.js",
+    "test:space": "node scripts/test-space.js",
+    "embed:routing": "node scripts/embed-routing-data.js",
+    "verify:phase5": "node scripts/verify-phase5.js",
+    "verify:phase5:live": "node scripts/verify-phase5-live.js",
+    "demo:phase5": "node scripts/demo-phase5.js",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write ."

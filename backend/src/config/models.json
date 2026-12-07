@@ -1,4 +1,5 @@
 {
+  "priceCheckedAt": "2026-12-04",
   "tiers": {
     "small": {
       "id": "self-hosted/small-instruct-placeholder",
