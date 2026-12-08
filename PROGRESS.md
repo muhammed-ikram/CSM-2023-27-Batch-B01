@@ -5,6 +5,9 @@
 - `backend/` replaces `server/` (Node + Express)
 - `sidecar/`, `data/`, `scripts/`, and `space/` remain at the repo root as in `PROJECT_SPEC.md`.
 
+## Small-Tier Runtime Note (overrides Hugging Face Space in PROJECT_SPEC.md)
+- The self-hosted `small` tier runs locally on **Ollama** (`qwen2.5:1.5b` at `http://127.0.0.1:11434`) via the existing OpenAI-compatible `hfspace` adapter (`HF_SPACE_URL=http://127.0.0.1:11434`, `HF_SPACE_TOKEN=ollama`, `MODEL_SMALL=qwen2.5:1.5b`, `SMALL_TIER_PROVIDER=hfspace`), because Hugging Face Docker Spaces are behind a paid tier on this account.
+
 ## Phase 0: Scaffold
 - Status: done
 - What was built:
@@ -206,6 +209,5 @@
   - Hugging Face Docker Space (`space/`) was not built/deployed locally (per instructions; requires manual HF Space deploy).
   - Live `verify:phase5:live` passed for `router_weights.json` match and `medium` (`gemini-3.5-flash-lite`); `large` (`gemini-3.7-flash`) returned transient upstream HTTP 503 ("high demand") during testing.
 - Manual steps the person still has to do:
-  - Re-run `npm.cmd --prefix backend run verify:phase5:live` when Gemini's `gemini-3.7-flash` 503 demand spike clears.
-  - Deploy `space/` to Hugging Face, set `API_TOKEN` secret and `HF_SPACE_URL` in `backend/.env`, and test with `npm.cmd --prefix backend run test:space`.
+  - Re-run `npm.cmd --prefix backend run verify:phase5:live` when Gemini's `gemini-3.7-flash` 503 demand spike clears (local Ollama small tier is configured via `HF_SPACE_URL=http://127.0.0.1:11434` and verified with `npm --prefix backend run test:space`).
   - Review changes and commit (`git add -A && git commit -m "Phase 5 (lean): LLM adapters, router training, sensitivity, escalation, and cost"`).

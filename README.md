@@ -44,7 +44,7 @@ Additional Phase 3 & 4 backend environment variables (see `backend/.env.example`
 - `EMBEDDING_MODEL` (default `gemini-embedding-001`), `EMBEDDING_DIM` (default `768`), `EMBED_BATCH_SIZE` (default `50`)
 - `QDRANT_COLLECTION` (default `company_docs`)
 - `MAX_UPLOAD_MB` (default `15`)
-- `SMALL_TIER_PROVIDER` (`hfspace` | `gemini` | `mock`; defaults to `hfspace` when `HF_SPACE_URL` and `HF_SPACE_TOKEN` are set, else `mock`)
+- `SMALL_TIER_PROVIDER` (`hfspace` | `gemini` | `mock`; set to `hfspace` with `HF_SPACE_URL=http://127.0.0.1:11434`, `HF_SPACE_TOKEN=ollama`, and `MODEL_SMALL=qwen2.5:1.5b` to use the local Ollama model, else defaults to `mock`)
 - `ADAPTER_TIMEOUT_MS` (default `60000`), `ADAPTER_MAX_RETRIES` (default `2`), `HF_SPACE_TIMEOUT_MS` (default `120000`)
 
 ### 2. Python Sidecar (`sidecar/`)
@@ -79,6 +79,26 @@ npm run dev
 ```
 
 Runs on `http://localhost:5173` and defaults to `/status`.
+
+### 4. Local Small Model (Ollama)
+
+Install [Ollama](https://ollama.com), pull the small model, and start the local server:
+
+```bash
+ollama pull qwen2.5:1.5b
+ollama serve
+```
+
+Then configure `backend/.env` to point the OpenAI-compatible small-tier adapter at Ollama:
+
+```env
+HF_SPACE_URL=http://127.0.0.1:11434
+HF_SPACE_TOKEN=ollama
+MODEL_SMALL=qwen2.5:1.5b
+SMALL_TIER_PROVIDER=hfspace
+```
+
+Test connectivity with `npm --prefix backend run test:space`.
 
 ### Root Convenience Scripts
 
