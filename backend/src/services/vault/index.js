@@ -48,3 +48,35 @@ export function maskText(input) {
 export function demaskText(input) {
   return initVault().demaskText(input);
 }
+
+/**
+ * Read-only vault lookup by HMAC (never inserts).
+ * @param {{ sessionId: string, type: string, value: string }} input
+ */
+export function findExistingPlaceholder(input) {
+  return initVault().vault.findExistingPlaceholder(input);
+}
+
+/**
+ * Encrypt plaintext bound to an ownerId + purpose via AES-256-GCM AAD.
+ * @param {{ ownerId: string, purpose: string, plaintext: string }} input
+ */
+export function encryptOwned(input) {
+  return initVault().crypto.encryptOwned(input);
+}
+
+/**
+ * Decrypt owner-bound AES-256-GCM ciphertext.
+ * @param {{ ownerId: string, purpose: string, encrypted: { iv: string, tag: string, ciphertext: string } }} input
+ */
+export function decryptOwned(input) {
+  return initVault().crypto.decryptOwned(input);
+}
+
+/**
+ * Resolve an existing user-owned session (or 404), or create a new one if sessionId is omitted.
+ * @param {{ sessionId?: string | null, userId: string }} input
+ */
+export function resolveOrCreateSession(input) {
+  return initVault().vault.resolveOrCreateSession(input);
+}

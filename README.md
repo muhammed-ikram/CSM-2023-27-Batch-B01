@@ -46,6 +46,13 @@ Additional Phase 3 & 4 backend environment variables (see `backend/.env.example`
 - `MAX_UPLOAD_MB` (default `15`)
 - `SMALL_TIER_PROVIDER` (`hfspace` | `gemini` | `mock`; set to `hfspace` with `HF_SPACE_URL=http://127.0.0.1:11434`, `HF_SPACE_TOKEN=ollama`, and `MODEL_SMALL=qwen2.5:1.5b` to use the local Ollama model, else defaults to `mock`)
 - `ADAPTER_TIMEOUT_MS` (default `60000`), `ADAPTER_MAX_RETRIES` (default `2`), `HF_SPACE_TIMEOUT_MS` (default `120000`)
+- Phase 6 pipeline, attachment, and trace settings:
+  - `CHAT_MAX_MESSAGE_CHARS` (default `8000`), `CHAT_MAX_OUTPUT_TOKENS` (default `800`), `CHAT_TIMEOUT_MS` (default `180000`)
+  - `CHAT_RATE_LIMIT_MAX` (default `30`), `CHAT_RATE_LIMIT_WINDOW_MINUTES` (default `10`)
+  - `CONTEXT_MAX_TOKENS` (default `3000`)
+  - `ATTACHMENT_MAX_CHARS` (default `20000`), `ATTACHMENT_MAX_PER_REQUEST` (default `3`), `ATTACHMENT_TTL_HOURS` (default `24`)
+  - `DETECT_SEGMENT_CHARS` (default `45000`, matching sidecar `MAX_TEXT_LENGTH` minus safety margin)
+  - `TRACE_RETENTION_DAYS` (default `30`), `EMBED_QUERY_MASKED` (default `true`), `SHADOW_RETRIEVAL` (default `true`)
 
 ### 2. Python Sidecar (`sidecar/`)
 

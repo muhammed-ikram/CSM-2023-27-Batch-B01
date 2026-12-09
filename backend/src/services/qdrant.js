@@ -323,3 +323,36 @@ export async function searchChunks(params) {
     score: hit.score,
   }));
 }
+
+/**
+ * Unfiltered metadata-only search for shadow retrieval (Admin Inspector and Compare view ONLY).
+ * Explicitly excludes the `text` payload field in the Qdrant query so chunk text never leaves Qdrant.
+ * @param {{
+ *   qdrant?: QdrantClient,
+ *   collection?: string,
+ *   vector: number[],
+ *   topK?: number,
+ *   minScore?: number,
+ * }} params
+ */
+export async function searchChunksMetadataOnly(params) {
+  const env = getEnv();
+  const qdrant = requireClient(params.qdrant);
+  const collection = params.collection || env.QDRANT_COLLECTION;
+  const response = await qdrant.query(collection, {
+    query: params.vector,
+    limit: params.topK ?? 5,
+    score_threshold: params.minScore ?? 0.0,
+    with_payload: { exclude: ['text'] },
+  });
+
+  const points = Array.isArray(response) ? response : response?.points || [];
+  return points.map((hit) => ({
+    docId: hit.payload?.docId,
+    title: hit.payload?.title,
+    page: hit.payload?.page,
+    department: hit.payload?.department,
+    classification_level: hit.payload?.classification_level,
+    score: hit.score,
+  }));
+}

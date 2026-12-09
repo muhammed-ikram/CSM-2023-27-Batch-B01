@@ -11,6 +11,10 @@ import { createAuthenticateMiddleware } from './middleware/auth.js';
 import { createHealthRouter } from './routes/health.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createAdminRouter } from './routes/admin.js';
+import { createAttachmentsRouter } from './routes/attachments.js';
+import { createChatRouter } from './routes/chat.js';
+import { createHistoryRouter, createTracesRouter } from './routes/traces.js';
+import { createPlaygroundRouter } from './routes/playground.js';
 import { getActivePolicy, updatePolicy } from './services/policy/index.js';
 
 /**
@@ -104,6 +108,55 @@ export function createApp(options = {}) {
       getActivePolicy: policyService.getActivePolicy,
       updatePolicy: policyService.updatePolicy,
       documentService: options.documentService,
+    })
+  );
+  app.use(
+    '/api/attachments',
+    createAttachmentsRouter({
+      authenticate,
+      env,
+      vaultStack: options.vaultStack,
+      sidecarClient: options.sidecarClient,
+      rateLimitMax: options.chatRateLimitMax,
+    })
+  );
+  app.use(
+    '/api/chat',
+    createChatRouter({
+      authenticate,
+      env,
+      orchestrator: options.orchestrator,
+      sseHeartbeatMs: options.sseHeartbeatMs,
+      rateLimitMax: options.chatRateLimitMax,
+    })
+  );
+  app.use(
+    '/api/traces',
+    createTracesRouter({
+      authenticate,
+      env,
+      vaultStack: options.vaultStack,
+      getActivePolicy: policyService.getActivePolicy,
+      createDemaskResolver: options.createDemaskResolver,
+      audit: options.audit,
+      rateLimitMax: options.chatRateLimitMax,
+    })
+  );
+  app.use(
+    '/api/me',
+    createHistoryRouter({
+      authenticate,
+      env,
+      rateLimitMax: options.chatRateLimitMax,
+    })
+  );
+  app.use(
+    '/api/playground',
+    createPlaygroundRouter({
+      authenticate,
+      env,
+      detection: options.detection,
+      rateLimitMax: options.chatRateLimitMax,
     })
   );
 

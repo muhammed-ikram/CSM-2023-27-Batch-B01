@@ -103,6 +103,54 @@ export function createVaultCrypto(masterKeyB64) {
     },
 
     /**
+     * AES-256-GCM bound to an ownerId + purpose via AAD (used for attachments and trace prompts).
+     * @param {{ ownerId: string, purpose: string, plaintext: string }} input
+     * @returns {{ iv: string, tag: string, ciphertext: string }}
+     */
+    encryptOwned({ ownerId, purpose, plaintext }) {
+      if (typeof ownerId !== 'string' || ownerId.trim() === '') {
+        throw new Error('ownerId is required for owner-bound encryption');
+      }
+      if (typeof purpose !== 'string' || purpose.trim() === '') {
+        throw new Error('purpose is required for owner-bound encryption');
+      }
+      const iv = randomBytes(IV_BYTES);
+      const cipher = createCipheriv('aes-256-gcm', encKey, iv, { authTagLength: TAG_BYTES });
+      cipher.setAAD(Buffer.from(`owned:${purpose}\u0000${ownerId}`, 'utf8'));
+      const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+      return {
+        iv: iv.toString('base64'),
+        tag: cipher.getAuthTag().toString('base64'),
+        ciphertext: ciphertext.toString('base64'),
+      };
+    },
+
+    /**
+     * Decrypt an owner-bound AES-256-GCM payload. Fails with VaultDecryptError if ownerId or purpose mismatches.
+     * @param {{ ownerId: string, purpose: string, encrypted: { iv: string, tag: string, ciphertext: string } }} input
+     * @returns {string}
+     */
+    decryptOwned({ ownerId, purpose, encrypted }) {
+      try {
+        if (typeof ownerId !== 'string' || ownerId.trim() === '') throw new Error('bad ownerId');
+        if (typeof purpose !== 'string' || purpose.trim() === '') throw new Error('bad purpose');
+        const iv = Buffer.from(encrypted.iv, 'base64');
+        const tag = Buffer.from(encrypted.tag, 'base64');
+        if (iv.length !== IV_BYTES || tag.length !== TAG_BYTES) throw new Error('bad length');
+        const decipher = createDecipheriv('aes-256-gcm', encKey, iv, { authTagLength: TAG_BYTES });
+        decipher.setAAD(Buffer.from(`owned:${purpose}\u0000${ownerId}`, 'utf8'));
+        decipher.setAuthTag(tag);
+        const plain = Buffer.concat([
+          decipher.update(Buffer.from(encrypted.ciphertext, 'base64')),
+          decipher.final(),
+        ]);
+        return plain.toString('utf8');
+      } catch {
+        throw new VaultDecryptError();
+      }
+    },
+
+    /**
      * HMAC-SHA256 (hex) over type, a NUL separator and the normalized value.
      * @param {string} type
      * @param {string} value

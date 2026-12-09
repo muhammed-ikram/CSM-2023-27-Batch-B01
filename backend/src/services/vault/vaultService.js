@@ -93,6 +93,52 @@ export function createVaultService({ crypto, ttlHours, logger, now = () => new D
     },
 
     /**
+     * Resolve an existing session owned by `userId` (404 if missing or owned by someone else),
+     * or create a brand new session owned by `userId` if `sessionId` is omitted.
+     * @param {{ sessionId?: string | null, userId: string }} params
+     * @returns {Promise<{ sessionId: string, created: boolean }>}
+     */
+    async resolveOrCreateSession({ sessionId, userId }) {
+      if (typeof userId !== 'string' || userId.trim() === '') {
+        throw new VaultError('INVALID_USER', 'userId is required for session resolution');
+      }
+      if (!sessionId) {
+        const createdId = randomUUID();
+        const at = now();
+        await Session.create({
+          sessionId: createdId,
+          userId,
+          createdAt: at,
+          expiresAt: new Date(at.getTime() + ttlMs),
+        });
+        return { sessionId: createdId, created: true };
+      }
+
+      assertSessionId(sessionId);
+      const existing = await Session.findOne({ sessionId }).lean();
+      if (!existing || existing.userId !== userId) {
+        const err = new VaultError('SESSION_NOT_FOUND', 'Session not found');
+        err.statusCode = 404;
+        throw err;
+      }
+      return { sessionId, created: false };
+    },
+
+    /**
+     * Read-only lookup by HMAC in the session vault. Never inserts or allocates.
+     * @param {{ sessionId: string, type: string, value: string }} input
+     * @returns {Promise<string | null>} existing placeholder or null
+     */
+    async findExistingPlaceholder({ sessionId, type, value }) {
+      assertSessionId(sessionId);
+      if (!isValidEntityType(type)) return null;
+      if (typeof value !== 'string' || value.trim() === '') return null;
+      const valueHmac = crypto.hmac(type, value);
+      const existing = await findLiveByHmac(sessionId, type, valueHmac);
+      return existing ? existing.placeholder : null;
+    },
+
+    /**
      * Return the existing placeholder for this normalized value or create one.
      * Safe under concurrency: unique indexes decide the winner, losers re-read it.
      * When an existing value is masked again with a new origin, that origin is added with $addToSet.

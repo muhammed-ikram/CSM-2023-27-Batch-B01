@@ -13,10 +13,30 @@ export function estimateTokens(text) {
 }
 
 /**
+ * Extract the CONTEXT section from the system message for `echo_context` verification mode.
+ * @param {Array<{ role?: string, content?: string }>} messages
+ * @returns {string}
+ */
+function extractContextSection(messages) {
+  const sysMsg = messages.find((m) => m?.role === 'system');
+  if (!sysMsg || typeof sysMsg.content !== 'string') {
+    return '';
+  }
+  const marker = 'CONTEXT:\n';
+  const idx = sysMsg.content.indexOf(marker);
+  if (idx === -1) {
+    return '';
+  }
+  return sysMsg.content.slice(idx + marker.length).trim();
+}
+
+/**
  * Create a deterministic mock LLM adapter that echoes placeholders from the last user message.
- * Supports test hooks for simulating failures, timeouts, empty outputs, refusals, or leaked strings.
+ * Supports test hooks for simulating failures, timeouts, empty outputs, refusals, or leaked strings,
+ * plus `mode: 'echo_context'` which returns the CONTEXT section of the system message verbatim.
  * @param {'small' | 'medium' | 'large'} [tier='small']
  * @param {{
+ *   mode?: 'default' | 'echo_context',
  *   simulateError?: boolean | string,
  *   simulateTimeout?: boolean,
  *   simulateEmpty?: boolean,
@@ -63,6 +83,9 @@ export function createMockLlmAdapter(tier = 'small', options = {}) {
         text = "I'm sorry, I cannot assist with that request.";
       } else if (typeof options.fixedResponse === 'string') {
         text = options.fixedResponse;
+      } else if (options.mode === 'echo_context') {
+        const ctx = extractContextSection(messages);
+        text = ctx || 'No relevant context was provided to answer this question.';
       } else {
         const placeholderSummary =
           placeholders.length > 0

@@ -167,8 +167,43 @@ export function createSidecarClient(options = {}) {
     return res.json();
   }
 
+  /**
+   * Call POST /detect on the sidecar.
+   * @param {{ text: string, dictionary?: Array<{ term: string, type: string }>, signal?: AbortSignal }} params
+   * @returns {Promise<{ entities: Array<{ type: string, start: number, end: number, text?: string, detector: string, confidence: number }>, mode?: string }>}
+   */
+  async function detect({ text, dictionary = [], signal }) {
+    const signals = [AbortSignal.timeout(timeoutMs)];
+    if (signal) signals.push(signal);
+    const combinedSignal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+
+    let res;
+    try {
+      res = await fetchImpl(`${getBaseUrl()}/detect`, {
+        method: 'POST',
+        headers: buildHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ text, dictionary }),
+        signal: combinedSignal,
+      });
+    } catch (err) {
+      if (signal?.aborted) {
+        const abortErr = new Error('Request aborted');
+        abortErr.name = 'AbortError';
+        abortErr.code = 'ABORTED';
+        throw abortErr;
+      }
+      throw mapNetworkError(err);
+    }
+
+    if (!res.ok) {
+      throw await mapResponseError(res);
+    }
+    return res.json();
+  }
+
   return {
     parseFile,
     chunkPages,
+    detect,
   };
 }

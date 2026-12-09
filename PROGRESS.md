@@ -211,3 +211,39 @@
 - Manual steps the person still has to do:
   - Re-run `npm.cmd --prefix backend run verify:phase5:live` when Gemini's `gemini-3.7-flash` 503 demand spike clears (local Ollama small tier is configured via `HF_SPACE_URL=http://127.0.0.1:11434` and verified with `npm --prefix backend run test:space`).
   - Review changes and commit (`git add -A && git commit -m "Phase 5 (lean): LLM adapters, router training, sensitivity, escalation, and cost"`).
+
+## Phase 6: Pipeline orchestration, attachments, shadow retrieval, SSE chat, compare, traces, history, and playground
+- Status: done
+- What was built (all under `backend/`, plus `README.md` and `PROGRESS.md`):
+  - **Part A — Support Pieces:**
+    - Extended `src/config/env.js`, `.env.example`, and `README.md` with `CHAT_MAX_MESSAGE_CHARS` (8000), `CHAT_MAX_OUTPUT_TOKENS` (800), `CHAT_TIMEOUT_MS` (180000), `CHAT_RATE_LIMIT_MAX` (30), `CHAT_RATE_LIMIT_WINDOW_MINUTES` (10), `CONTEXT_MAX_TOKENS` (3000), `ATTACHMENT_MAX_CHARS` (20000), `ATTACHMENT_MAX_PER_REQUEST` (3), `ATTACHMENT_TTL_HOURS` (24), `DETECT_SEGMENT_CHARS` (45000), and `TRACE_RETENTION_DAYS` (30).
+    - Added `detect` to `src/services/sidecar.js` and created `src/services/detection/detectionService.js` (`detectText`, Unicode code-point segmentation across whitespace/newline boundaries with offset shifting).
+    - Extended `src/services/vault/` with read-only `findExistingPlaceholder`, owner-bound AES-256-GCM `encryptOwned`/`decryptOwned`, and `resolveOrCreateSession` ownership checks (404 on mismatch).
+    - Added structural `MaskedText` brand (`src/services/masking/maskedText.js`) created exclusively by `maskService.js`, plus pure `applyPlaceholderReplacements` and `dryRunMaskText` helpers.
+    - Updated `src/services/qdrant.js` (`searchChunksMetadataOnly` excluding `text` at Qdrant query layer) and `src/services/retrieval/retrievalService.js` (optional precomputed `queryVector` with mandatory filter intact, plus metadata-only `shadowRetrieve` and pure `computeBlockReason`).
+    - Added Mongoose models `src/models/sessionAttachment.js` (TTL on `expiresAt`, encrypted at rest, never in Qdrant) and `src/models/trace.js` (TTL on `createdAt` using `TRACE_RETENTION_DAYS`), plus allowlist sanitizer `src/services/trace/sanitizer.js` (`toPersistable`).
+    - Added `mode: 'echo_context'` to `src/adapters/llm/mock.js`.
+  - **Part B — Pipeline & Contract:**
+    - `src/config/systemPrompt.js` (`SYSTEM_PROMPT_RULES`), 12 stage modules under `src/pipeline/stages/` in order (`auth`, `intake`, `detect`, `mask`, `retrieve`, `mask_context`, `route`, `build_prompt`, `generate`, `output_scan`, `demask`, `persist`), `src/pipeline/orchestrator.js` (`runPipeline`, `runSharedPrefix`, `runFromRetrieve`, `AbortSignal` cancellation, fail-closed guarantees), and `backend/docs/PIPELINE_CONTRACT.md`.
+  - **Part C — Endpoints & Middleware:**
+    - `src/middleware/userRateLimit.js` (per-user 429 + `Retry-After`), `src/routes/attachments.js` (`POST /api/attachments`), `src/routes/chat.js` (`POST /api/chat` SSE default + `?stream=false` JSON, `POST /api/chat/compare` admin-only JSON + SSE), `src/routes/traces.js` (`GET /api/traces/:id` with viewer-role re-demasking & `trace.view` audit, `GET /api/me/history` cursor-paginated summaries), `src/routes/playground.js` (`POST /api/playground/detect` dry-run masking), wired in `src/app.js`.
+  - **Part D — Tests & Verification Scripts:**
+    - `tests/{phase6PartA,phase6PartB,phase6PartC}.test.js`, `scripts/verify-phase6.js` (`verify:phase6`), `scripts/verify-phase6-live.js` (`verify:phase6:live`), `scripts/smoke-phase6-llm.js` (`smoke:phase6:llm`).
+- How to run and verify:
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase6`
+  - `npm.cmd --prefix backend run verify:phase6:live` (requires sidecar running, Qdrant `company_docs`, and Gemini API key)
+  - `npm.cmd --prefix backend run smoke:phase6:llm` (run on request only; requires Ollama + sidecar + Gemini API key)
+  - `npm.cmd --prefix backend run lint`
+- Tests: 129 / 0 (backend Vitest, 19 files) + 18 / 0 checks (`verify:phase6`) + 70 / 0 live runs with 0 leaks & 0 outgoing violations (`verify:phase6:live`) + earlier regressions (`verify:phase2` 13/13, `verify:phase3` 15/15, `verify:phase4b` 12/12, `verify:phase5` 9/9) + 0 ESLint errors
+- Deviations from spec:
+  - Stage order updated per Phase 6 instructions so `route` runs after `retrieve` and `mask_context` (allowing sensitivity scoring to incorporate retrieved chunk classifications and context entities).
+  - `generate.output.maskedAnswer` is treated as live-only in `toPersistable` so pre-`output_scan` raw LLM output is never persisted to MongoDB; the post-`output_scan` masked response is persisted in `trace.maskedResponse`.
+  - Lean scope: omitted response cache, prompt-injection detector, and UI.
+- Known issues and open questions:
+  - `smoke:phase6:llm` (live Ollama + Gemini LLM generation) was created and linted but not executed automatically (per instructions, run on request only).
+  - Live `verify:phase6:live` uses `mongodb-memory-server` so MongoDB Atlas stays untouched; manual PowerShell `Invoke-RestMethod` / `curl.exe -N` checks against the running Express server + Atlas remain a manual verification step.
+- Manual steps the person still has to do:
+  - Run `npm.cmd --prefix backend run smoke:phase6:llm` when Ollama is running to test live LLM generation.
+  - Run the PowerShell `Invoke-RestMethod` and `curl.exe -N` SSE examples against the running backend and sidecar.
+  - Review changes and commit (`git add -A && git commit -m "Phase 6: pipeline orchestration, attachments, shadow retrieval, SSE chat, compare, traces, history, and playground"`).

@@ -26,6 +26,9 @@
     "verify:phase5": "node scripts/verify-phase5.js",
     "verify:phase5:live": "node scripts/verify-phase5-live.js",
     "demo:phase5": "node scripts/demo-phase5.js",
+    "verify:phase6": "node scripts/verify-phase6.js",
+    "verify:phase6:live": "node scripts/verify-phase6-live.js",
+    "smoke:phase6:llm": "node scripts/smoke-phase6-llm.js",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
