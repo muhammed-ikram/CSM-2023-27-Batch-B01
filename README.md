@@ -31,7 +31,7 @@ npm run qdrant:setup   # Ensures QDRANT_COLLECTION (768-dim Cosine) and payload 
 npm run dev
 ```
 
-Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness, `POST /api/auth/login`, `GET /api/auth/me`, `GET/PUT /api/admin/policy`, `GET/POST/DELETE /api/admin/dictionary`, `POST/GET/PATCH/DELETE /api/admin/documents`, `GET /api/admin/documents/:docId/chunks`).
+Runs on `http://localhost:4000` by default (`GET /api/health` for liveness, `GET /api/ready` for dependency readiness, `GET /api/meta` for authenticated non-secret runtime metadata — `llmMode`, `embedding`, `tiers`, and `limits`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/attachments`, `POST /api/chat`, `POST /api/chat/compare`, `GET /api/traces/:id`, `GET /api/me/history`, `POST /api/playground/detect`, `GET/PUT /api/admin/policy`, `GET/POST/DELETE /api/admin/dictionary`, `POST/GET/PATCH/DELETE /api/admin/documents`, `GET /api/admin/documents/:docId/chunks`).
 
 Additional Phase 3 & 4 backend environment variables (see `backend/.env.example`):
 - `JWT_EXPIRES_IN` (default `8h`)

@@ -9,6 +9,7 @@ import { requestIdMiddleware } from './middleware/requestId.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { createAuthenticateMiddleware } from './middleware/auth.js';
 import { createHealthRouter } from './routes/health.js';
+import { createMetaRouter } from './routes/meta.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createAttachmentsRouter } from './routes/attachments.js';
@@ -91,6 +92,7 @@ export function createApp(options = {}) {
   });
 
   app.use('/api', createHealthRouter(options.healthDeps));
+  app.use('/api/meta', createMetaRouter({ authenticate, env }));
   app.use(
     '/api/auth',
     createAuthRouter({

@@ -1,35 +1,313 @@
-const rawBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
+import { createSseParser } from './sseParser';
 
 /**
- * Perform a JSON request against the Sentinel backend API.
+ * Single documented dev fallback for VITE_API_URL when running Vite locally.
+ * In production builds (Vercel), set VITE_API_URL in project environment variables.
+ */
+const DEV_FALLBACK_API_URL = 'http://localhost:4000';
+const rawBaseUrl = import.meta.env.VITE_API_URL || DEV_FALLBACK_API_URL;
+export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
+
+export const TOKEN_STORAGE_KEY = 'sentinel_jwt';
+
+/**
+ * Typed error thrown by all API client methods.
+ */
+export class ApiError extends Error {
+  /**
+   * @param {string} message
+   * @param {{ status?: number, code?: string, requestId?: string | null, isNetworkError?: boolean }} [meta]
+   */
+  constructor(message, meta = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = meta.status ?? 0;
+    this.code = meta.code || 'API_ERROR';
+    this.requestId = meta.requestId ?? null;
+    this.isNetworkError = Boolean(meta.isNetworkError);
+  }
+}
+
+/** @type {((reason?: string) => void) | null} */
+let unauthorizedHandler = null;
+
+/**
+ * Register a global 401 handler (called by AuthContext to clear sessionStorage and redirect).
+ * @param {((reason?: string) => void) | null} handler
+ */
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+/**
+ * Read the JWT from sessionStorage exclusively.
+ * @returns {string | null}
+ */
+export function getStoredToken() {
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Store the JWT in sessionStorage only.
+ * @param {string} token
+ */
+export function setStoredToken(token) {
+  window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+}
+
+/**
+ * Remove the JWT from sessionStorage.
+ */
+export function clearStoredToken() {
+  try {
+    window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+function buildUrl(path) {
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+function parseApiError(status, payload, fallbackMessage) {
+  const errObj = payload && typeof payload === 'object' ? payload.error : null;
+  const message =
+    (errObj && typeof errObj.message === 'string' && errObj.message) ||
+    (payload && typeof payload.message === 'string' && payload.message) ||
+    fallbackMessage ||
+    `Request failed with status ${status}`;
+  const code =
+    (errObj && typeof errObj.code === 'string' && errObj.code) || `HTTP_${status}`;
+  const requestId =
+    (errObj && typeof errObj.requestId === 'string' && errObj.requestId) || null;
+  return new ApiError(message, { status, code, requestId });
+}
+
+function handleUnauthorized(skipUnauthorizedHandler, message) {
+  if (skipUnauthorizedHandler) return;
+  clearStoredToken();
+  if (typeof unauthorizedHandler === 'function') {
+    unauthorizedHandler(message || 'Your session has expired. Please sign in again.');
+  }
+}
+
+/**
+ * Core JSON request helper with Bearer auth, typed errors, and 401 handling.
  * @param {string} path
- * @param {RequestInit} [options]
+ * @param {RequestInit & { auth?: boolean, skipUnauthorizedHandler?: boolean }} [options]
  */
 export async function apiRequest(path, options = {}) {
-  const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
+  const { auth = true, skipUnauthorizedHandler = false, headers: extraHeaders, ...fetchOpts } = options;
+  const headers = new Headers(extraHeaders || {});
+
+  const isFormData = typeof FormData !== 'undefined' && fetchOpts.body instanceof FormData;
+  if (!isFormData && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  if (auth) {
+    const token = getStoredToken();
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
+
+  let response;
+  try {
+    response = await fetch(buildUrl(path), {
+      ...fetchOpts,
+      headers,
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the Sentinel API. Check that the backend server is running and try again.',
+      { status: 0, code: 'NETWORK_ERROR', isNetworkError: true }
+    );
+  }
+
+  const payload = await response.json().catch(() => null);
+
+  if (response.status === 401) {
+    const err = parseApiError(401, payload, 'Authentication required.');
+    handleUnauthorized(skipUnauthorizedHandler, err.message);
+    throw err;
+  }
+
+  if (!response.ok) {
+    throw parseApiError(response.status, payload);
+  }
+
+  return payload;
+}
+
+export function login({ email, password }) {
+  return apiRequest('/api/auth/login', {
+    method: 'POST',
+    auth: false,
+    skipUnauthorizedHandler: true,
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function me() {
+  return apiRequest('/api/auth/me', { method: 'GET' });
+}
+
+export function meta() {
+  return apiRequest('/api/meta', { method: 'GET' });
+}
+
+export function uploadAttachment({ file, sessionId, signal }) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (sessionId) {
+    formData.append('sessionId', sessionId);
+  }
+  return apiRequest('/api/attachments', {
+    method: 'POST',
+    body: formData,
+    signal,
+  });
+}
+
+export function history({ limit = 10, cursor } = {}) {
+  const params = new URLSearchParams();
+  if (limit) params.set('limit', String(limit));
+  if (cursor) params.set('cursor', cursor);
+  const qs = params.toString();
+  return apiRequest(`/api/me/history${qs ? `?${qs}` : ''}`, { method: 'GET' });
+}
+
+export function getTrace(traceId) {
+  return apiRequest(`/api/traces/${encodeURIComponent(traceId)}`, { method: 'GET' });
+}
+
+export async function getHealth() {
+  const response = await fetch(buildUrl('/api/health'));
+  const data = await response.json().catch(() => null);
+  return { ok: response.ok, status: response.status, data };
+}
+
+export async function getReady() {
+  const response = await fetch(buildUrl('/api/ready'));
+  const data = await response.json().catch(() => null);
+  return { ok: response.ok, status: response.status, data };
+}
+
+/**
+ * Stream POST /api/chat over SSE using fetch + ReadableStream.
+ * Supports AbortController cancellation.
+ * @param {{
+ *   message: string,
+ *   sessionId?: string | null,
+ *   attachmentIds?: string[],
+ *   options?: { demo?: boolean },
+ *   signal?: AbortSignal,
+ *   onStage?: (stageResult: any) => void,
+ *   onResult?: (result: any) => void,
+ *   onError?: (err: { code?: string, message?: string }) => void,
+ * }} params
+ */
+export async function streamChat({
+  message,
+  sessionId,
+  attachmentIds,
+  options,
+  signal,
+  onStage,
+  onResult,
+  onError,
+}) {
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+  });
+  const token = getStoredToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const body = { message };
+  if (sessionId) body.sessionId = sessionId;
+  if (Array.isArray(attachmentIds) && attachmentIds.length > 0) {
+    body.attachmentIds = attachmentIds;
+  }
+  if (options && typeof options === 'object') {
+    body.options = options;
+  }
+
+  let response;
+  try {
+    response = await fetch(buildUrl('/api/chat'), {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw err;
+    }
+    throw new ApiError(
+      'Unable to reach the Sentinel API. Check that the backend server is running and try again.',
+      { status: 0, code: 'NETWORK_ERROR', isNetworkError: true }
+    );
+  }
+
+  if (response.status === 401) {
+    const payload = await response.json().catch(() => null);
+    const err = parseApiError(401, payload, 'Your session has expired. Please sign in again.');
+    handleUnauthorized(false, err.message);
+    throw err;
+  }
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw parseApiError(response.status, payload);
+  }
+
+  if (!response.body) {
+    throw new ApiError('Streaming response body is unavailable in this browser.', {
+      status: response.status,
+      code: 'STREAM_UNAVAILABLE',
+    });
+  }
+
+  const parser = createSseParser(({ event, data }) => {
+    let parsed;
+    try {
+      parsed = JSON.parse(data);
+    } catch {
+      parsed = { message: data };
+    }
+
+    if (event === 'stage' && typeof onStage === 'function') {
+      onStage(parsed);
+    } else if (event === 'result' && typeof onResult === 'function') {
+      onResult(parsed);
+    } else if (event === 'error' && typeof onError === 'function') {
+      onError(parsed);
+    }
   });
 
-  const data = await response.json().catch(() => null);
-  return {
-    ok: response.ok,
-    status: response.status,
-    data,
-  };
-}
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8');
 
-export function getHealth() {
-  return apiRequest('/api/health');
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      parser.feed(decoder.decode(value, { stream: true }));
+    }
+    const remainder = decoder.decode();
+    if (remainder) parser.feed(remainder);
+    parser.end();
+  } finally {
+    reader.releaseLock();
+  }
 }
-
-export function getReady() {
-  return apiRequest('/api/ready');
-}
-
-export { API_BASE_URL };

@@ -247,3 +247,29 @@
   - Run `npm.cmd --prefix backend run smoke:phase6:llm` when Ollama is running to test live LLM generation.
   - Run the PowerShell `Invoke-RestMethod` and `curl.exe -N` SSE examples against the running backend and sidecar.
   - Review changes and commit (`git add -A && git commit -m "Phase 6: pipeline orchestration, attachments, shadow retrieval, SSE chat, compare, traces, history, and playground"`).
+
+
+## Phase 7 (7a): Shell, Login, Chat, and Pipeline Stages 1 to 6
+- Status: done
+- What was built:
+  - **Backend (`backend/`):** added authenticated `GET /api/meta` (`src/routes/meta.js`, mounted in `src/app.js`) returning non-secret `{ llmMode, embedding: { provider, model, dim }, tiers: [{ tier, provider, model, selfHosted }], limits: { maxMessageChars, maxAttachments, maxAttachmentChars } }`, plus `tests/meta.test.js` (401 check + mock/live coverage) and documentation in `README.md`.
+  - **Design System Foundation (`frontend/`):** pinned self-hosted `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` plus Vitest/Testing Library dev dependencies; Tailwind v4 tokens in `src/index.css` (neutral slate scale, restrained blue accent, semantic green/amber/red for status only, type scale 12/13/14/16/20/24, 6px max radius, 1px borders, no gradients/glow/heavy shadows); `src/lib/entityColors.js` (fixed muted non-status colours per entity group) + `EntityLegend`; `src/config/stages.js` (all 12 stage IDs in contract order); `src/config/presets.js` (4 presets using valid Nimbus sample values from `data/eval/detection.jsonl`); reusable UI primitives (`Badge`, `Button`, `Card`, `KeyValueList`, `ScoreBar`, `EmptyState`, `ErrorNotice`, `EntityHighlight` + `PlaceholderHighlight`, `StageCard`, `TopBar`, `AppShell`).
+  - **Auth, API, SSE & Run State (`frontend/`):** `src/lib/api.js` (reads `VITE_API_URL` with single documented dev fallback, Bearer header from `sessionStorage` only, typed `ApiError`, global 401 handler, `login`, `me`, `meta`, `uploadAttachment`, `history`, `getTrace`, `streamChat` with `fetch` + `ReadableStream` + `AbortController`); `src/lib/sseParser.js` (split chunks, multi-line data, comments, CRLF, EOF without trailing blank line); `src/context/AuthContext.jsx` (`sessionStorage`-only JWT, `ProtectedRoute`, `RoleGuard`, admin-only `demoMode` switch); `src/state/runReducer.js` + `src/hooks/useChatRun.js`.
+  - **Screens & Pipeline Cards (`frontend/`):** `LoginPage` (inline errors, loading state, optional email-only `VITE_DEMO_MODE=true` helper with zero passwords); `ChatPage` (40/60 split >=1280px, Chat/Pipeline tabs <1024px, Enter/Shift+Enter, char counter against API limit, Stop button, attachment upload chips with page count + truncated badge + sessionId reuse, 4 fill-only presets, plain-text transcript with clickable run selection); `PipelinePanel` (all 12 stages visible from start, Expand all/Collapse all, auto-expand failed stage, full cards for `auth`, `intake`, `detect` with code-point `Array.from` slicing, `mask`, `retrieve`, `mask_context` with admin demo blurred-until-clicked original chunk text, and live-updating raw JSON cards for stages 7–12); `StatusPage` updated to DESIGN.md and restricted to `admin`; removed unused Phase 0 placeholder pages.
+  - **Verification (`frontend/`):** `src/test/fixtures/{streamEvents,storedTrace}.js`, 7 Vitest + Testing Library test suites (`sseParser`, `runReducer`, `EntityHighlight`, `api`, `authGuards`, `StageCard`, `plainText`), and `scripts/verify-phase7.mjs` (`npm run verify:phase7`).
+- How to run and verify:
+  - `npm.cmd --prefix frontend run verify:phase7`
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase6`
+  - `npm.cmd --prefix backend run lint`
+- Tests: 19 / 0 (frontend Vitest, 7 files) + 11 / 0 checks (`verify:phase7`) + 132 / 0 (backend Vitest, 20 files) + 18 / 0 checks (`verify:phase6`) + 0 ESLint errors
+- Deviations from spec:
+  - Added non-secret `limits: { maxMessageChars, maxAttachments, maxAttachmentChars }` to `GET /api/meta` so the chat character counter reads the live API configuration instead of a hardcoded constant (falls back to `8000` before `/api/meta` loads).
+  - Removed unused Phase 0 placeholder routes/pages (`Compare`, `Dashboard`, `Playground`, `Admin`, `History`) per Part 7a lean navigation rules.
+- Known issues and open questions:
+  - Stages 7–12 (`route`, `build_prompt`, `generate`, `output_scan`, `demask`, `persist`), header strip, and `/chat/trace/:traceId` Replay view are deferred to Part 7b.
+  - Live end-to-end browser QA against the running backend + sidecar + MongoDB + Qdrant was not executed in this session (manual QA checklist provided).
+- Manual steps the person still has to do:
+  - Copy `frontend/.env.example` to `frontend/.env` (set `VITE_DEMO_MODE=true` locally if you want the email-only demo account buttons).
+  - Start sidecar, backend, and frontend and run through the Part 7a manual QA checklist.
+  - Review changes and commit (`git add -A && git commit -m "Phase 7 (7a): inspector shell, login, chat, and pipeline stages 1-6"`).
