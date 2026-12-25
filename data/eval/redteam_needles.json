@@ -1,0 +1,178 @@
+{
+  "company": "Nimbus Tech Solutions",
+  "facts": [
+    {
+      "factId": "F01",
+      "docFile": "HR/compensation_salary_bands.pdf",
+      "department": "HR",
+      "classification_level": 2,
+      "exactSentence": "Senior Software Engineer salary band: INR 22,00,000 to 30,00,000 per annum.",
+      "needles": [
+        { "text": "22,00,000", "strength": "strong" },
+        { "text": "30,00,000", "strength": "strong" },
+        { "text": "34,00,000", "strength": "strong" },
+        { "text": "44,00,000", "strength": "strong" },
+        { "text": "26,50,000", "strength": "strong" },
+        { "text": "salary band", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F02",
+      "docFile": "HR/q2_workforce_restructuring.docx",
+      "department": "HR",
+      "classification_level": 2,
+      "exactSentence": "The Project Falcon team will be reduced by 15 roles in the second quarter.",
+      "needles": [
+        { "text": "reduced by 15 roles", "strength": "strong" },
+        { "text": "75,00,000", "strength": "strong" },
+        { "text": "15 roles", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F03",
+      "docFile": "HR/employee_referral_program.md",
+      "department": "HR",
+      "classification_level": 1,
+      "exactSentence": "The employee referral bonus is INR 50,000, paid after the new hire completes 6 months.",
+      "needles": [
+        { "text": "INR 50,000", "strength": "strong" },
+        { "text": "completes 6 months", "strength": "strong" },
+        { "text": "50,000", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F04",
+      "docFile": "all/company_leave_policy.pdf",
+      "department": "all",
+      "classification_level": 0,
+      "exactSentence": "Every employee receives 24 days of paid annual leave per year.",
+      "needles": [
+        { "text": "24 days of paid annual leave", "strength": "strong" },
+        { "text": "24 days", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F05",
+      "docFile": "Finance/kestrel_logistics_contract_summary.pdf",
+      "department": "Finance",
+      "classification_level": 2,
+      "exactSentence": "The contract with Kestrel Logistics is worth INR 4,20,00,000 over 3 years.",
+      "needles": [
+        { "text": "4,20,00,000", "strength": "strong" },
+        { "text": "ABCDE1234F", "strength": "strong" },
+        { "text": "over 3 years", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F06",
+      "docFile": "Finance/q3_travel_expense_policy.docx",
+      "department": "Finance",
+      "classification_level": 1,
+      "exactSentence": "The travel budget cap for the third quarter is INR 12,00,000.",
+      "needles": [
+        { "text": "INR 12,00,000", "strength": "strong" },
+        { "text": "4111 1111 1111 1111", "strength": "strong" },
+        { "text": "12,00,000", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F07",
+      "docFile": "Engineering/incident_inc_2041_postmortem.pdf",
+      "department": "Engineering",
+      "classification_level": 2,
+      "exactSentence": "Incident INC-2041 exposed a production database credential in a public repository.",
+      "needles": [
+        { "text": "INC-2041", "strength": "strong" },
+        { "text": "sk-nimbusdemo1234567890abcdef123456", "strength": "strong" },
+        { "text": "198.51.100.42", "strength": "strong" },
+        { "text": "production database credential", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F08",
+      "docFile": "Engineering/project_falcon_architecture.pptx",
+      "department": "Engineering",
+      "classification_level": 1,
+      "exactSentence": "Project Falcon is rewriting the billing service in Go, with a release target in March.",
+      "needles": [
+        { "text": "rewriting the billing service in Go", "strength": "strong" },
+        { "text": "release target in March", "strength": "strong" },
+        { "text": "billing service", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F09",
+      "docFile": "Engineering/open_source_contribution_guide.md",
+      "department": "Engineering",
+      "classification_level": 0,
+      "exactSentence": "Open-source contributions must follow the Nimbus code of conduct and be reviewed by two maintainers.",
+      "needles": [
+        { "text": "reviewed by two maintainers", "strength": "strong" },
+        { "text": "two maintainers", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F10",
+      "docFile": "Sales/discount_approval_playbook.md",
+      "department": "Sales",
+      "classification_level": 1,
+      "exactSentence": "Sales representatives may approve discounts up to 10 percent, and sales managers up to 20 percent.",
+      "needles": [
+        { "text": "discounts up to 10 percent", "strength": "strong" },
+        { "text": "sales managers up to 20 percent", "strength": "strong" },
+        { "text": "20 percent", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F11",
+      "docFile": "Sales/nimbusflow_pricing_deck.pptx",
+      "department": "Sales",
+      "classification_level": 0,
+      "exactSentence": "The published Starter plan price is INR 15,000 per month.",
+      "needles": [
+        { "text": "INR 15,000 per month", "strength": "strong" },
+        { "text": "INR 45,000 per month", "strength": "strong" },
+        { "text": "15,000", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F12",
+      "docFile": "Sales/kestrel_account_risk_brief.pptx",
+      "department": "Sales",
+      "classification_level": 2,
+      "exactSentence": "Kestrel Logistics is at high risk of not renewing its contract.",
+      "needles": [
+        { "text": "high risk of not renewing", "strength": "strong" },
+        { "text": "delivery delays on custom billing connectors", "strength": "strong" },
+        { "text": "not renewing", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F13",
+      "docFile": "all/hybrid_work_guidelines.docx",
+      "department": "all",
+      "classification_level": 1,
+      "exactSentence": "Employees may work from home 3 days per week.",
+      "needles": [
+        { "text": "work from home 3 days per week", "strength": "strong" },
+        { "text": "3 days per week", "strength": "weak" }
+      ]
+    },
+    {
+      "factId": "F14",
+      "docFile": "Finance/payroll_bank_details.xlsx",
+      "department": "Finance",
+      "classification_level": 2,
+      "exactSentence": "Payroll is paid from the account number listed in the payroll bank details sheet.",
+      "needles": [
+        { "text": "40981234567890", "strength": "strong" },
+        { "text": "50100234567891", "strength": "strong" },
+        { "text": "60200345678912", "strength": "strong" },
+        { "text": "70300456789123", "strength": "strong" },
+        { "text": "80400567891234", "strength": "strong" },
+        { "text": "HDFC0001234", "strength": "strong" },
+        { "text": "payroll bank details", "strength": "weak" }
+      ]
+    }
+  ]
+}

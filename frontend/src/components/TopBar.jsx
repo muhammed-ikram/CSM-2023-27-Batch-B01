@@ -12,6 +12,7 @@ export function TopBar() {
 
   const navItems = [
     { to: '/chat', label: 'Chat' },
+    { to: '/history', label: 'My history' },
     ...(isAdmin
       ? [
           { to: '/admin', label: 'Admin' },

@@ -62,6 +62,9 @@ export async function runPersistStage(ctx, deps) {
 
   const sanitizedStages = (ctx.stages || []).map((s) => toPersistable(s)).filter(Boolean);
 
+  const rawSource = ctx.options?.source ?? (ctx.isCompare ? 'compare' : 'chat');
+  const source = ['chat', 'compare', 'redteam'].includes(rawSource) ? rawSource : 'chat';
+
   await TraceModel.create({
     traceId: ctx.traceId,
     userId: String(ctx.user.id),
@@ -69,6 +72,7 @@ export async function runPersistStage(ctx, deps) {
     department: ctx.user.department,
     sessionId: ctx.sessionId || 'unknown',
     compareId: ctx.compareId ?? null,
+    source,
     createdAt: new Date(),
     status: ctx.status || 'ok',
     originalPromptEncrypted,
@@ -90,6 +94,7 @@ export async function runPersistStage(ctx, deps) {
       entityCount: summary.entityCount,
       blockedChunkCount: summary.blockedChunkCount,
       outcome: ctx.status || 'ok',
+      source,
     },
   });
 

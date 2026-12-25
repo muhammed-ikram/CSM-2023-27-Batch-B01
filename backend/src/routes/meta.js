@@ -86,6 +86,10 @@ export function createMetaRouter(options) {
         maxAttachmentChars: env.ATTACHMENT_MAX_CHARS,
         maxUploadMb: env.MAX_UPLOAD_MB,
         allowedExtensions: [...ALLOWED_UPLOAD_EXTENSIONS],
+        exportMaxRows: env.EXPORT_MAX_ROWS,
+      },
+      features: {
+        vaultAdminRevealEnabled: Boolean(env.VAULT_ADMIN_REVEAL_ENABLED),
       },
     });
   });

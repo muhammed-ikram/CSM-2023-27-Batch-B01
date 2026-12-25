@@ -1,4 +1,11 @@
-import { BookText, FileText, SlidersHorizontal } from 'lucide-react';
+import {
+  BookText,
+  FileText,
+  KeyRound,
+  ScrollText,
+  ShieldAlert,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 
@@ -6,6 +13,9 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/documents', label: 'Documents', icon: FileText },
   { to: '/admin/dictionary', label: 'Dictionary', icon: BookText },
   { to: '/admin/policy', label: 'Policy', icon: SlidersHorizontal },
+  { to: '/admin/vault', label: 'Vault', icon: KeyRound },
+  { to: '/admin/audit', label: 'Audit log', icon: ScrollText },
+  { to: '/admin/redteam', label: 'Red-team', icon: ShieldAlert },
 ];
 
 export function AdminLayout() {

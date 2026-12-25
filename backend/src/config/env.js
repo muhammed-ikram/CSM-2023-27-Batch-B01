@@ -63,6 +63,9 @@ const envSchema = z
     ATTACHMENT_TTL_HOURS: optionalEmpty(z.coerce.number().positive().max(8760).default(24)),
     DETECT_SEGMENT_CHARS: optionalEmpty(z.coerce.number().int().min(500).max(49000).default(45000)),
     TRACE_RETENTION_DAYS: optionalEmpty(z.coerce.number().int().min(1).max(3650).default(30)),
+    EXPORT_MAX_ROWS: optionalEmpty(z.coerce.number().int().min(1).max(100000).default(5000)),
+    VAULT_ADMIN_REVEAL_ENABLED: optionalEmpty(booleanString.optional()),
+    REDTEAM_DATA_DIR: optionalEmpty(z.string().trim().min(1).default('../data')),
     EMBED_QUERY_MASKED: booleanString.default(true),
     SHADOW_RETRIEVAL: booleanString.default(true),
     MODEL_SMALL: z.string().optional().default(''),
@@ -148,6 +151,8 @@ export function loadEnv(rawEnv = process.env) {
 
   return {
     ...data,
+    VAULT_ADMIN_REVEAL_ENABLED:
+      data.VAULT_ADMIN_REVEAL_ENABLED ?? (data.NODE_ENV !== 'production'),
     LOG_LEVEL: data.LOG_LEVEL ?? defaultLogLevel,
     ALLOWED_ORIGINS: data.CLIENT_ORIGIN.split(',')
       .map((o) => o.trim())

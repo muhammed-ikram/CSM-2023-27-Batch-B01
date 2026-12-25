@@ -52,6 +52,7 @@ const traceSchema = new mongoose.Schema(
     department: { type: String, required: true },
     sessionId: { type: String, required: true },
     compareId: { type: String, default: null },
+    source: { type: String, enum: ['chat', 'compare', 'redteam'], required: true, default: 'chat' },
     createdAt: { type: Date, required: true, default: () => new Date() },
     status: { type: String, enum: ['ok', 'error', 'aborted'], required: true },
     originalPromptEncrypted: { type: encryptedPayloadSchema, default: null },
@@ -67,6 +68,8 @@ const traceSchema = new mongoose.Schema(
 traceSchema.index({ traceId: 1 }, { unique: true });
 traceSchema.index({ userId: 1, createdAt: -1 });
 traceSchema.index({ compareId: 1 });
+traceSchema.index({ 'summary.model': 1, createdAt: -1 });
+traceSchema.index({ source: 1, createdAt: -1 });
 traceSchema.index({ createdAt: 1 }, { expireAfterSeconds: retentionSeconds });
 
 export const Trace = mongoose.models.Trace || mongoose.model('Trace', traceSchema);

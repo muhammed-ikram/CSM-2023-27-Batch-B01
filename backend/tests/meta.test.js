@@ -78,6 +78,10 @@ describe('GET /api/meta', () => {
       maxAttachmentChars: 20000,
       maxUploadMb: 15,
       allowedExtensions: ['pdf', 'docx', 'pptx', 'xlsx', 'csv', 'txt', 'md', 'json', 'html', 'htm'],
+      exportMaxRows: 5000,
+    });
+    expect(res.body.features).toEqual({
+      vaultAdminRevealEnabled: true,
     });
 
     const serialized = JSON.stringify(res.body);

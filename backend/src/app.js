@@ -110,6 +110,13 @@ export function createApp(options = {}) {
       getActivePolicy: policyService.getActivePolicy,
       updatePolicy: policyService.updatePolicy,
       documentService: options.documentService,
+      vaultStack: options.vaultStack,
+      audit: options.audit,
+      orchestrator: options.orchestrator,
+      detection: options.detection,
+      redteamService: options.redteamService,
+      sseHeartbeatMs: options.sseHeartbeatMs,
+      adminRateLimitMax: options.adminRateLimitMax,
     })
   );
   app.use(

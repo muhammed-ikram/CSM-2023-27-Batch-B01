@@ -270,7 +270,7 @@ export function createChatRouter(options = {}) {
           user: roleUser,
           shared: prefix.shared,
           compareId,
-          options: { demo: true, stream: useSse },
+          options: { demo: true, stream: useSse, source: 'compare' },
           signal: controller.signal,
           emit: emitStage,
         });

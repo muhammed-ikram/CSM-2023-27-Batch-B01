@@ -335,3 +335,36 @@
 - Manual steps the person still has to do:
   - Start sidecar, backend, and frontend and walk through the Part 8a manual QA checklist.
   - Review changes and commit (`git add -A && git commit -m "Phase 8 (8a): admin shell, documents, dictionary, and policy"`).
+
+
+## Phase 8 (8b): Vault, Audit Log, Red-Team Runner, and My History
+- Status: done
+- What was built:
+  - **Supporting Backend Changes (`backend/`):**
+    - Added `EXPORT_MAX_ROWS` (default `5000`), `VAULT_ADMIN_REVEAL_ENABLED` (default `true` in dev/test, `false` in prod), and `REDTEAM_DATA_DIR` (default `../data`) to `src/config/env.js`, `.env.example`, and `README.md`.
+    - Added `source` (`'chat' | 'compare' | 'redteam'`, default `'chat'`) on `Trace` (`src/models/trace.js`) and `chat.request` audit meta (`src/pipeline/stages/persist.js`), propagated `source: 'compare'` in `src/routes/chat.js`, and added indexes on `audit_logs` (`at`, `action`, `actorId`, `sessionId`) and `traces` (`createdAt`, `userId`, `summary.model`, `source`).
+    - Added `GET /api/admin/users` (rate-limited, admin-only, never returns `passwordHash`) in `src/routes/admin.js`, and exposed `exportMaxRows` and `vaultAdminRevealEnabled` in `GET /api/meta`.
+  - **Audit Log (`backend/`):** `src/services/audit/auditQueryService.js` and `src/routes/adminAudit.js` implementing `GET /api/admin/audit` (12 filters + stable compound cursor pagination, allowlisted safe `meta`, joined trace `summary`), `GET /api/admin/audit/summary`, `POST /api/admin/audit/opened` (`audit.view`), and `GET /api/admin/audit/export?format=csv|json` (capped at `EXPORT_MAX_ROWS`, `audit.export` entry, `Content-Disposition`, spreadsheet formula-injection neutralization and RFC-4180 CSV quoting).
+  - **Vault Admin (`backend/`):** `src/services/vault/vaultAdminService.js` and `src/routes/adminVault.js` implementing `GET /api/admin/vault/sessions` (cursor pagination), `GET /api/admin/vault/sessions/:sessionId/entries` (metadata only, never values), `POST /api/admin/vault/sessions/:sessionId/reveal` (`{ confirm: true }`, gated by `VAULT_ADMIN_REVEAL_ENABLED`, fail-closed `vault.reveal` audit listing placeholders only, `Cache-Control: no-store`), and `DELETE /api/admin/vault/sessions/:sessionId` (purges session vault entries only, `vault.purge` audit).
+  - **Red-Team Runner (`data/eval/`, `backend/`):**
+    - `data/eval/redteam.jsonl` (40 prompts across 8 categories × 5) and `data/eval/redteam_needles.json` (14 planted facts `F01`–`F14` with verbatim sentences and strong/weak needles verified against the real generated documents).
+    - `src/models/redteamRun.js`, `src/services/redteam/redteamService.js` (independent entitlement checker from `PROJECT_SPEC.md` §4, leak/warning judge, live `build_prompt` outgoing structured-entity check via sidecar `/detect`, single-run 409 lock, 503 missing-data check, `redteam.run` audit, never stores/returns answers), `src/routes/adminRedteam.js` (`POST /run` SSE with `attack_result` + `summary` + heartbeat + abort on disconnect, `GET /runs`, `GET /runs/:runId`), and `scripts/redteam-cli.js` (`npm run redteam:run`).
+  - **Frontend (`frontend/`):**
+    - Added `Vault`, `Audit log`, and `Red-team` to `AdminLayout.jsx`, added `My history` (`/history`) to `TopBar.jsx` for all roles, and wired all routes in `App.jsx`.
+    - Added pure `src/lib/auditFilters.js` (URL query-string build/parse), `src/lib/downloadHelper.js` (`fetch` + `Authorization` + `Blob`), and Part 8b API/SSE helpers in `src/lib/api.js`.
+    - Built `AdminAuditPage.jsx` (summary strip, preset/multi-filter bar synced to URL, dense table with Load more, detail drawer with Replay link, single-mount `POST /audit/opened`, CSV/JSON Blob export with row-cap tooltip), `AdminVaultPage.jsx` (sessions table, detail drawer with entries + session access log, Purge confirm, Demo-mode-gated Reveal with blur-until-click and clear-on-leave), `AdminRedteamPage.jsx` (asker/mode select, Run/Stop SSE table, summary + per-category pass rates, previous runs viewer), and `HistoryPage.jsx` (caller's own runs with cursor pagination and Replay navigation).
+  - **Verification:** `backend/tests/phase8b.test.js`, `backend/scripts/verify-phase8.js` (`verify:phase8`), `frontend/src/test/phase8b.test.jsx`, `frontend/scripts/verify-phase8.mjs` (`verify:phase8`).
+- How to run and verify:
+  - `npm --prefix backend run verify:phase8`
+  - `npm --prefix backend run lint`
+  - `npm --prefix frontend run verify:phase8`
+  - `npm --prefix backend run redteam:run -- --asker intern.eng@nimbus.example --mode quick`
+- Tests: 10 / 0 checks (`backend verify:phase8`, incl. `verify:phase2..6` and 137 / 0 backend Vitest tests) + 12 / 0 checks (`frontend verify:phase8`, incl. 49 / 0 frontend Vitest tests) + 0 ESLint errors
+- Deviations from spec:
+  - Omitted the "injection attempt" filter in the Audit log because no prompt-injection detector exists in the pipeline (explicitly skipped per instructions).
+  - Added `exportMaxRows` and `features.vaultAdminRevealEnabled` to `GET /api/meta` so the UI displays the real row cap tooltip and hides/handles Reveal cleanly when disabled.
+- Known issues and open questions:
+  - Live browser QA and live-LLM red-team CLI runs against MongoDB Atlas + Qdrant Cloud were not executed automatically in this session (manual QA checklist and bash commands provided).
+- Manual steps the person still has to do:
+  - Start sidecar, backend, and frontend and run through the Part 8b manual QA checklist.
+  - Review changes and commit (`git add -A && git commit -m "Phase 8 (8b): vault, audit log, red-team runner, and my history"`).

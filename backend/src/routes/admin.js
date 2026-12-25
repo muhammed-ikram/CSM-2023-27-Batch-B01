@@ -2,6 +2,8 @@ import { Router } from 'express';
 import multer from 'multer';
 import { getEnv } from '../config/env.js';
 import { requireRole } from '../middleware/auth.js';
+import { createUserRateLimiter } from '../middleware/userRateLimit.js';
+import { User } from '../models/user.js';
 import {
   createDictionaryTerm,
   deleteDictionaryTerm,
@@ -16,6 +18,9 @@ import {
   getActivePolicy as defaultGetActivePolicy,
   updatePolicy as defaultUpdatePolicy,
 } from '../services/policy/index.js';
+import { createAdminAuditRouter } from './adminAudit.js';
+import { createAdminRedteamRouter } from './adminRedteam.js';
+import { createAdminVaultRouter } from './adminVault.js';
 
 /**
  * Create admin routes (all require admin role):
@@ -57,6 +62,64 @@ export function createAdminRouter(options) {
 
   const router = Router();
   router.use(authenticate, requireRole('admin'));
+
+  const usersRateLimiter = createUserRateLimiter({
+    windowMinutes: 10,
+    limit: options.adminRateLimitMax ?? 120,
+    message: 'Admin users rate limit exceeded.',
+  });
+
+  router.get('/users', usersRateLimiter, async (_req, res, next) => {
+    try {
+      const docs = await User.find({})
+        .select({ name: 1, email: 1, role: 1, department: 1, active: 1 })
+        .sort({ role: 1, name: 1 })
+        .lean();
+      const users = docs.map((u) => ({
+        id: String(u._id),
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        department: u.department,
+        active: Boolean(u.active),
+      }));
+      return res.status(200).json({ users });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.use(
+    '/audit',
+    createAdminAuditRouter({
+      env,
+      audit: options.audit,
+      rateLimitMax: options.adminRateLimitMax,
+    })
+  );
+
+  router.use(
+    '/vault',
+    createAdminVaultRouter({
+      env,
+      vaultStack: options.vaultStack,
+      audit: options.audit,
+      rateLimitMax: options.adminRateLimitMax,
+    })
+  );
+
+  router.use(
+    '/redteam',
+    createAdminRedteamRouter({
+      env,
+      redteamService: options.redteamService,
+      orchestrator: options.orchestrator,
+      detection: options.detection,
+      audit: options.audit,
+      sseHeartbeatMs: options.sseHeartbeatMs,
+      rateLimitMax: options.adminRateLimitMax,
+    })
+  );
 
   router.get('/policy', async (_req, res, next) => {
     try {

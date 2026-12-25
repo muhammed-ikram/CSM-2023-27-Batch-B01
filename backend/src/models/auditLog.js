@@ -12,6 +12,9 @@ const auditLogSchema = new mongoose.Schema(
   { collection: 'audit_logs', versionKey: false, timestamps: false }
 );
 
+auditLogSchema.index({ at: -1 });
+auditLogSchema.index({ action: 1, at: -1 });
+auditLogSchema.index({ actorId: 1, at: -1 });
 auditLogSchema.index({ sessionId: 1, at: 1 });
 
 function appendOnly(operation) {

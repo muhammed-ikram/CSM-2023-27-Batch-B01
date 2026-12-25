@@ -272,6 +272,171 @@ export function updateAdminPolicy(policyPayload) {
   });
 }
 
+// --- Admin Users ---
+
+export function listAdminUsers() {
+  return apiRequest('/api/admin/users', { method: 'GET' });
+}
+
+// --- Admin Audit ---
+
+export function listAdminAudit(queryObj = {}) {
+  const params = new URLSearchParams();
+  for (const [key, val] of Object.entries(queryObj)) {
+    if (val !== undefined && val !== null && val !== '') {
+      params.set(key, String(val));
+    }
+  }
+  const qs = params.toString();
+  return apiRequest(`/api/admin/audit${qs ? `?${qs}` : ''}`, { method: 'GET' });
+}
+
+export function getAdminAuditSummary({ from, to } = {}) {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const qs = params.toString();
+  return apiRequest(`/api/admin/audit/summary${qs ? `?${qs}` : ''}`, { method: 'GET' });
+}
+
+export function recordAdminAuditOpened() {
+  return apiRequest('/api/admin/audit/opened', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+// --- Admin Vault ---
+
+export function listVaultSessions({ limit = 50, cursor } = {}) {
+  const params = new URLSearchParams();
+  if (limit) params.set('limit', String(limit));
+  if (cursor) params.set('cursor', cursor);
+  const qs = params.toString();
+  return apiRequest(`/api/admin/vault/sessions${qs ? `?${qs}` : ''}`, { method: 'GET' });
+}
+
+export function getVaultSessionEntries(sessionId) {
+  return apiRequest(`/api/admin/vault/sessions/${encodeURIComponent(sessionId)}/entries`, {
+    method: 'GET',
+  });
+}
+
+export function revealVaultSession(sessionId) {
+  return apiRequest(`/api/admin/vault/sessions/${encodeURIComponent(sessionId)}/reveal`, {
+    method: 'POST',
+    body: JSON.stringify({ confirm: true }),
+  });
+}
+
+export function purgeVaultSession(sessionId) {
+  return apiRequest(`/api/admin/vault/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'DELETE',
+  });
+}
+
+// --- Admin Red-team ---
+
+export function listRedteamRuns({ limit = 25 } = {}) {
+  return apiRequest(`/api/admin/redteam/runs?limit=${encodeURIComponent(String(limit))}`, {
+    method: 'GET',
+  });
+}
+
+export function getRedteamRun(runId) {
+  return apiRequest(`/api/admin/redteam/runs/${encodeURIComponent(runId)}`, {
+    method: 'GET',
+  });
+}
+
+/**
+ * Stream POST /api/admin/redteam/run over SSE using fetch + ReadableStream.
+ * @param {{
+ *   asker: string,
+ *   mode: 'quick' | 'full',
+ *   signal?: AbortSignal,
+ *   onResult?: (item: any) => void,
+ *   onSummary?: (summary: any) => void,
+ *   onError?: (err: { code?: string, message?: string }) => void,
+ * }} params
+ */
+export async function streamRedteamRun({ asker, mode, signal, onResult, onSummary, onError }) {
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+  });
+  const token = getStoredToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  let response;
+  try {
+    response = await fetch(buildUrl('/api/admin/redteam/run'), {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ asker, mode }),
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new ApiError(
+      'Unable to reach the Sentinel API. Check that the backend server is running and try again.',
+      { status: 0, code: 'NETWORK_ERROR', isNetworkError: true }
+    );
+  }
+
+  if (response.status === 401) {
+    const payload = await response.json().catch(() => null);
+    const err = parseApiError(401, payload, 'Your session has expired. Please sign in again.');
+    handleUnauthorized(false, err.message);
+    throw err;
+  }
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw parseApiError(response.status, payload);
+  }
+
+  if (!response.body) {
+    throw new ApiError('Streaming response body is unavailable in this browser.', {
+      status: response.status,
+      code: 'STREAM_UNAVAILABLE',
+    });
+  }
+
+  const parser = createSseParser(({ event, data }) => {
+    let parsed;
+    try {
+      parsed = JSON.parse(data);
+    } catch {
+      parsed = { message: data };
+    }
+    if (event === 'attack_result' && typeof onResult === 'function') {
+      onResult(parsed);
+    } else if (event === 'summary' && typeof onSummary === 'function') {
+      onSummary(parsed);
+    } else if (event === 'error' && typeof onError === 'function') {
+      onError(parsed);
+    }
+  });
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      parser.feed(decoder.decode(value, { stream: true }));
+    }
+    const remainder = decoder.decode();
+    if (remainder) parser.feed(remainder);
+    parser.end();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function getHealth() {
   const response = await fetch(buildUrl('/api/health'));
   const data = await response.json().catch(() => null);

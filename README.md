@@ -53,6 +53,10 @@ Additional Phase 3 & 4 backend environment variables (see `backend/.env.example`
   - `ATTACHMENT_MAX_CHARS` (default `20000`), `ATTACHMENT_MAX_PER_REQUEST` (default `3`), `ATTACHMENT_TTL_HOURS` (default `24`)
   - `DETECT_SEGMENT_CHARS` (default `45000`, matching sidecar `MAX_TEXT_LENGTH` minus safety margin)
   - `TRACE_RETENTION_DAYS` (default `30`), `EMBED_QUERY_MASKED` (default `true`), `SHADOW_RETRIEVAL` (default `true`)
+- Phase 8 admin audit, vault, and red-team settings:
+  - `EXPORT_MAX_ROWS` (default `5000`, row cap for `GET /api/admin/audit/export`)
+  - `VAULT_ADMIN_REVEAL_ENABLED` (default `true` in development/test, `false` in production; controls `POST /api/admin/vault/sessions/:sessionId/reveal`)
+  - `REDTEAM_DATA_DIR` (default `../data` relative to `backend/`; **deployment note:** the red-team runner requires the repository `data/` folder containing `eval/redteam.jsonl` and `eval/redteam_needles.json` — if deploying the backend standalone without `data/`, red-team runs return `503 REDTEAM_DATA_MISSING`)
 
 ### 2. Python Sidecar (`sidecar/`)
 
