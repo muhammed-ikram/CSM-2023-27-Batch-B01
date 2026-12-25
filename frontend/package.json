@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "verify:phase7": "node scripts/verify-phase7.mjs",
+    "verify:phase8a": "node scripts/verify-phase8a.mjs",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "preview": "vite preview"

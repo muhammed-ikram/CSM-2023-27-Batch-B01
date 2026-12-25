@@ -16,7 +16,7 @@ export const TOKEN_STORAGE_KEY = 'sentinel_jwt';
 export class ApiError extends Error {
   /**
    * @param {string} message
-   * @param {{ status?: number, code?: string, requestId?: string | null, isNetworkError?: boolean }} [meta]
+   * @param {{ status?: number, code?: string, requestId?: string | null, issues?: Array<{ path?: string, message: string }>, isNetworkError?: boolean }} [meta]
    */
   constructor(message, meta = {}) {
     super(message);
@@ -24,6 +24,7 @@ export class ApiError extends Error {
     this.status = meta.status ?? 0;
     this.code = meta.code || 'API_ERROR';
     this.requestId = meta.requestId ?? null;
+    this.issues = Array.isArray(meta.issues) ? meta.issues : [];
     this.isNetworkError = Boolean(meta.isNetworkError);
   }
 }
@@ -85,7 +86,8 @@ function parseApiError(status, payload, fallbackMessage) {
     (errObj && typeof errObj.code === 'string' && errObj.code) || `HTTP_${status}`;
   const requestId =
     (errObj && typeof errObj.requestId === 'string' && errObj.requestId) || null;
-  return new ApiError(message, { status, code, requestId });
+  const issues = errObj && Array.isArray(errObj.issues) ? errObj.issues : [];
+  return new ApiError(message, { status, code, requestId, issues });
 }
 
 function handleUnauthorized(skipUnauthorizedHandler, message) {
@@ -185,6 +187,89 @@ export function history({ limit = 10, cursor } = {}) {
 
 export function getTrace(traceId) {
   return apiRequest(`/api/traces/${encodeURIComponent(traceId)}`, { method: 'GET' });
+}
+
+// --- Admin Documents ---
+
+export function listAdminDocuments() {
+  return apiRequest('/api/admin/documents', { method: 'GET' });
+}
+
+export function getAdminDocument(docId) {
+  return apiRequest(`/api/admin/documents/${encodeURIComponent(docId)}`, { method: 'GET' });
+}
+
+export function getAdminDocumentChunks(docId, { page = 1, limit = 20 } = {}) {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  return apiRequest(
+    `/api/admin/documents/${encodeURIComponent(docId)}/chunks?${params.toString()}`,
+    { method: 'GET' }
+  );
+}
+
+export function uploadAdminDocument({ file, department, classification, title, signal }) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('department', department);
+  formData.append('classification', String(classification));
+  if (typeof title === 'string' && title.trim()) {
+    formData.append('title', title.trim());
+  }
+  return apiRequest('/api/admin/documents', {
+    method: 'POST',
+    body: formData,
+    signal,
+  });
+}
+
+export function updateAdminDocument(docId, { department, classification }) {
+  const body = {};
+  if (department !== undefined) body.department = department;
+  if (classification !== undefined) body.classification = classification;
+  return apiRequest(`/api/admin/documents/${encodeURIComponent(docId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+}
+
+export function deleteAdminDocument(docId) {
+  return apiRequest(`/api/admin/documents/${encodeURIComponent(docId)}`, {
+    method: 'DELETE',
+  });
+}
+
+// --- Admin Dictionary ---
+
+export function listDictionaryTerms() {
+  return apiRequest('/api/admin/dictionary', { method: 'GET' });
+}
+
+export function createDictionaryTerm({ term, type }) {
+  return apiRequest('/api/admin/dictionary', {
+    method: 'POST',
+    body: JSON.stringify({ term, type }),
+  });
+}
+
+export function deleteDictionaryTerm(id) {
+  return apiRequest(`/api/admin/dictionary/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+// --- Admin Policy ---
+
+export function getAdminPolicy() {
+  return apiRequest('/api/admin/policy', { method: 'GET' });
+}
+
+export function updateAdminPolicy(policyPayload) {
+  return apiRequest('/api/admin/policy', {
+    method: 'PUT',
+    body: JSON.stringify(policyPayload),
+  });
 }
 
 export async function getHealth() {

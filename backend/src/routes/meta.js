@@ -8,6 +8,22 @@ import {
 const TIERS = Object.freeze(['small', 'medium', 'large']);
 
 /**
+ * Supported upload extensions matching sidecar/app/parsers/parse.py SUPPORTED_EXTENSIONS.
+ */
+export const ALLOWED_UPLOAD_EXTENSIONS = Object.freeze([
+  'pdf',
+  'docx',
+  'pptx',
+  'xlsx',
+  'csv',
+  'txt',
+  'md',
+  'json',
+  'html',
+  'htm',
+]);
+
+/**
  * Resolve safe, non-secret metadata for a single tier.
  * @param {'small' | 'medium' | 'large'} tier
  * @param {ReturnType<typeof getEnv>} env
@@ -68,6 +84,8 @@ export function createMetaRouter(options) {
         maxMessageChars: env.CHAT_MAX_MESSAGE_CHARS,
         maxAttachments: env.ATTACHMENT_MAX_PER_REQUEST,
         maxAttachmentChars: env.ATTACHMENT_MAX_CHARS,
+        maxUploadMb: env.MAX_UPLOAD_MB,
+        allowedExtensions: [...ALLOWED_UPLOAD_EXTENSIONS],
       },
     });
   });

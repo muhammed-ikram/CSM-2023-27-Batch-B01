@@ -310,3 +310,28 @@
 - Manual steps the person still has to do:
   - Start sidecar, backend, and frontend and walk through the Phase 7 manual QA checklist in the report.
   - Review changes and commit (`git add -A && git commit -m "Phase 7 (7b): stages 7-12, header strip, replay, recent runs, and polish"`).
+
+
+## Phase 8 (8a): Admin Shell, Documents, Dictionary, and Policy
+- Status: done
+- What was built:
+  - **Backend (`backend/`):** extended `GET /api/meta` (`src/routes/meta.js`) `limits` with `maxUploadMb` (from `MAX_UPLOAD_MB`) and `allowedExtensions` (matching `sidecar/app/parsers/parse.py` `SUPPORTED_EXTENSIONS`), updated `tests/meta.test.js` and `README.md`, and confirmed `verify:phase6` passes.
+  - **Admin Shell & Shared Primitives (`frontend/`):** added `Dialog.jsx`, `Drawer.jsx`, `AdminLayout.jsx` (left sub-nav showing only Documents, Dictionary, Policy), `AdminPageHeader.jsx`; wired admin-only `Admin` link in `TopBar.jsx` and role-guarded `/admin` routes (`documents`, `dictionary`, `policy`) in `App.jsx`; extended `src/lib/api.js` (preserving `issues` on `ApiError` + admin document/dictionary/policy methods) and `src/lib/format.js` (`formatBytes`).
+  - **Documents Page (`frontend/`):** `AdminDocumentsPage.jsx`, `AccessMatrix.jsx` (pure `src/lib/accessMatrix.js`), `UploadDocumentDialog.jsx` (client-side validation against `/api/meta` limits, locked synchronous processing state, specific 409/413/415/422/500 error guidance via `src/lib/documentHelpers.js`), `DocumentDetailsDrawer.jsx` (metadata, failure error, access matrix, paged plain-text chunk preview with non-traced admin notice), `ChangeAccessDialog.jsx` (before/after access matrix, immediate-effect confirmation, `PATCH`), and `DeleteDocumentDialog.jsx`.
+  - **Dictionary Page (`frontend/`):** `AdminDictionaryPage.jsx` with pure `src/lib/dictionaryValidation.js` (2–100 char term, preset entity types + custom `/^[A-Z][A-Z_]*$/` type, inline validation, 409 duplicate handling, text filter, entity colour pills, delete confirm).
+  - **Policy Page (`frontend/`):** `AdminPolicyPage.jsx` and `PolicyReviewDialog.jsx` with pure `src/lib/policyValidation.js` and `src/lib/policyDiff.js` (role clearance & scope with locked admin controls, entity visibility segmented controls with semantic colours + default action per role, linked routing blend weights summing to 1, thresholds with visual 3-tier bar, sensitivity threshold, read-only tiers table, unsaved indicator, Reset, plain-word review dialog, per-control server validation error mapping, and version/timestamp confirmation banner).
+  - **Verification (`frontend/`):** added `src/test/{accessMatrix,policyHelpers,adminValidation,adminDocuments}.test.{js,jsx}` and `scripts/verify-phase8a.mjs` (`npm run verify:phase8a`) including the new static check forbidding plain `<a href>` download links to API URLs.
+- How to run and verify:
+  - `npm.cmd --prefix frontend run verify:phase8a`
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase6`
+  - `npm.cmd --prefix backend run lint`
+- Tests: 45 / 0 (frontend Vitest, 13 files) + 12 / 0 checks (`verify:phase8a`) + 132 / 0 (backend Vitest, 20 files) + 18 / 0 checks (`verify:phase6`) + 0 ESLint errors
+- Deviations from spec:
+  - `PATCH /api/admin/documents/:docId` accepts `classification` (not `classification_level`) in the request body per `backend/src/services/documents/documentService.js`, while document responses return `classification_level`; the UI maps both accurately.
+  - Policy `GET /api/admin/policy` returns `tiers` as `{ small, medium, large }` with `{ provider, id }` (prices stay in `models.json` only).
+- Known issues and open questions:
+  - Live end-to-end browser QA against the running backend, sidecar, MongoDB, and Qdrant was not executed in this session (manual QA checklist provided).
+- Manual steps the person still has to do:
+  - Start sidecar, backend, and frontend and walk through the Part 8a manual QA checklist.
+  - Review changes and commit (`git add -A && git commit -m "Phase 8 (8a): admin shell, documents, dictionary, and policy"`).

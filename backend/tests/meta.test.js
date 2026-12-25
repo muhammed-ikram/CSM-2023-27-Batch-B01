@@ -76,6 +76,8 @@ describe('GET /api/meta', () => {
       maxMessageChars: 8000,
       maxAttachments: 3,
       maxAttachmentChars: 20000,
+      maxUploadMb: 15,
+      allowedExtensions: ['pdf', 'docx', 'pptx', 'xlsx', 'csv', 'txt', 'md', 'json', 'html', 'htm'],
     });
 
     const serialized = JSON.stringify(res.body);

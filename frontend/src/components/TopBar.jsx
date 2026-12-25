@@ -12,7 +12,12 @@ export function TopBar() {
 
   const navItems = [
     { to: '/chat', label: 'Chat' },
-    ...(isAdmin ? [{ to: '/status', label: 'Status' }] : []),
+    ...(isAdmin
+      ? [
+          { to: '/admin', label: 'Admin' },
+          { to: '/status', label: 'Status' },
+        ]
+      : []),
   ];
 
   return (

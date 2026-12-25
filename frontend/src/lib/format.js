@@ -105,6 +105,18 @@ export function formatSavingsPercent(savings, baselineCost) {
 }
 
 /**
+ * Format a byte count into a compact human-readable size string.
+ * @param {number | null | undefined} bytes
+ * @returns {string}
+ */
+export function formatBytes(bytes) {
+  if (typeof bytes !== 'number' || Number.isNaN(bytes) || bytes < 0) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+/**
  * Format an ISO timestamp into a compact readable date/time string.
  * @param {string | null | undefined} iso
  * @returns {string}
