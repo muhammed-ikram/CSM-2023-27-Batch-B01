@@ -273,3 +273,40 @@
   - Copy `frontend/.env.example` to `frontend/.env` (set `VITE_DEMO_MODE=true` locally if you want the email-only demo account buttons).
   - Start sidecar, backend, and frontend and run through the Part 7a manual QA checklist.
   - Review changes and commit (`git add -A && git commit -m "Phase 7 (7a): inspector shell, login, chat, and pipeline stages 1-6"`).
+
+
+## Phase 7 (7b): Stages 7 to 12, Header Strip, Presets, Replay, and Polish
+- Status: done
+- What was built:
+  - **Formatting & Trace Adapter (`frontend/`):** extended `src/lib/format.js` (`COST_CURRENCY_NOTE = 'USD (from models.json)'`, `formatSavingsPercent`, `formatTimestamp`) and added `src/lib/traceAdapter.js` (`traceToRun`) mapping `GET /api/traces/:id` into the exact `run` shape rendered by `PipelinePanel`.
+  - **Pipeline Stage Cards 7–12 (`frontend/src/components/stages/`):**
+    - `RouteStageCard`: task type, heuristic/classifier/blended score bars (showing `Not used` + classifier reason when `!classifierUsed`), sensitivity score vs threshold, chosen tier, `Self-hosted` and `Forced to self-hosted` badges, and plain-sentence reasons list.
+    - `BuildPromptStageCard`: masked messages sent to the model with role badges, collapsed by default in monospace with placeholder highlights, plus context token count.
+    - `GenerateStageCard`: attempts timeline (tier, status, reason, tokens), final tier & model, `Self-hosted` and `Escalated` badges, formatted tokens in/out, latency, actual cost (6 decimals, USD note), always-large baseline cost, and savings ($ and %).
+    - `OutputScanStageCard`: calm `No issues found` state when clean, or re-masked/redacted/unverified counts + finding entity types and actions (never raw values).
+    - `DemaskStageCard`: role applied, revealed/masked/redacted/unknown counts, vault-expired warning when applicable, and side-by-side before (masked answer) vs after (plain-text final answer).
+    - `PersistStageCard`: monospace `traceId`, `Saved`/`Not saved` badge, and `Open replay` link (`/chat/trace/:traceId`) or replay indicator.
+  - **Header Strip, Recent Runs & Replay (`frontend/`):**
+    - `PipelineHeaderStrip`: tokens in/out, cost, baseline, savings %, total latency, tier/model with `Self-hosted` and `Mock`/`Live` badges, and running skeletons without layout jump.
+    - `RecentRunsPopover`: fetches last 10 runs from `GET /api/me/history?limit=10` and opens `/chat/trace/:traceId`.
+    - `ReplayPage` (`/chat/trace/:traceId` wired in `App.jsx`): loads `GET /api/traces/:id`, shows Replay banner, unstored live-only fields notice (`beforeText`, pre-scan `generate.output.maskedAnswer`), vault-expired warning if applicable, plain-text prompt & re-demasked answer, and shared `PipelinePanel`.
+    - `PipelinePanel` & `ChatPage`: wired all 12 full stage cards (removing 7a raw-only placeholder mode), `PipelineHeaderStrip`, `RecentRunsPopover`, `tabular-nums` durations, and textarea focus on preset click (4 presets verified against `data/eval/detection.jsonl`: `det-002`, `det-006`, `det-007`, `det-013`).
+  - **Verification (`frontend/`):** added `src/test/ReplayPage.test.jsx` (3 tests) and `src/test/StageCards7to12.test.jsx` (8 tests), aligned `src/test/fixtures/streamEvents.js` attempts/reasons with backend code.
+- How to run and verify:
+  - `npm.cmd --prefix frontend run verify:phase7`
+  - `npm.cmd --prefix frontend test`
+  - `npm.cmd --prefix backend test`
+  - `npm.cmd --prefix backend run verify:phase6`
+  - `npm.cmd --prefix backend run verify:phase5`
+  - `npm.cmd --prefix backend run verify:phase4b`
+  - `npm.cmd --prefix backend run verify:phase3`
+  - `npm.cmd --prefix backend run verify:phase2`
+  - `npm.cmd --prefix backend run lint`
+- Tests: 30 / 0 (frontend Vitest, 9 files) + 11 / 0 checks (`verify:phase7`) + 132 / 0 (backend Vitest, 20 files) + all backend verify scripts green (`verify:phase2` 13/13, `verify:phase3` 15/15, `verify:phase4b` 12/12, `verify:phase5` 9/9, `verify:phase6` 18/18) + 0 ESLint errors
+- Deviations from spec:
+  - None beyond documented contract-vs-code adaptations: `route.output.sensitivity` omits `threshold` in backend code (parsed from `reasons` when forced, otherwise displays policy default `0.70`); `models.json` has no explicit `currency` field (implicitly USD per `cost.js` and spec §9); `generate.output.attempts` omits per-attempt `latencyMs`; `persist.output` omits `traceSaved` (read from top-level `result.traceSaved` / `trace.traceSaved`).
+- Known issues and open questions:
+  - Live end-to-end browser QA against the running backend + sidecar + MongoDB + Qdrant was not executed automatically in this session (full manual QA checklist and startup commands provided in report).
+- Manual steps the person still has to do:
+  - Start sidecar, backend, and frontend and walk through the Phase 7 manual QA checklist in the report.
+  - Review changes and commit (`git add -A && git commit -m "Phase 7 (7b): stages 7-12, header strip, replay, recent runs, and polish"`).

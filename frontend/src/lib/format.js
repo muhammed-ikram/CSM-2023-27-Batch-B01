@@ -72,6 +72,8 @@ export function formatNumber(n) {
   return n.toLocaleString('en-US');
 }
 
+export const COST_CURRENCY_NOTE = 'USD (from models.json)';
+
 /**
  * Format USD cost with 6 decimals.
  * @param {number | null | undefined} cost
@@ -80,4 +82,41 @@ export function formatNumber(n) {
 export function formatCost(cost) {
   if (typeof cost !== 'number' || Number.isNaN(cost)) return '—';
   return `$${cost.toFixed(6)}`;
+}
+
+/**
+ * Format savings as a percentage of the always-large baseline cost.
+ * @param {number | null | undefined} savings
+ * @param {number | null | undefined} baselineCost
+ * @returns {string}
+ */
+export function formatSavingsPercent(savings, baselineCost) {
+  if (
+    typeof savings !== 'number' ||
+    typeof baselineCost !== 'number' ||
+    Number.isNaN(savings) ||
+    Number.isNaN(baselineCost)
+  ) {
+    return '—';
+  }
+  if (baselineCost <= 0) return '0.0%';
+  const pct = (savings / baselineCost) * 100;
+  return `${pct.toFixed(1)}%`;
+}
+
+/**
+ * Format an ISO timestamp into a compact readable date/time string.
+ * @param {string | null | undefined} iso
+ * @returns {string}
+ */
+export function formatTimestamp(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }

@@ -15,6 +15,7 @@ import { uploadAttachment } from '../lib/api';
 import { formatCost, formatNumber } from '../lib/format';
 import { cn } from '../lib/utils';
 import { PipelinePanel } from '../components/PipelinePanel';
+import { RecentRunsPopover } from '../components/RecentRunsPopover';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -44,6 +45,7 @@ export function ChatPage() {
   const [activeTab, setActiveTab] = useState('chat'); // used below lg (1024px)
 
   const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
 
   const maxMessageChars = meta?.limits?.maxMessageChars ?? DEFAULT_MAX_MESSAGE_CHARS;
   const maxAttachments = meta?.limits?.maxAttachments ?? DEFAULT_MAX_ATTACHMENTS;
@@ -245,7 +247,7 @@ export function ChatPage() {
 
           {/* Presets & Composer */}
           <div className="space-y-2.5 border-t border-slate-200 bg-slate-50/70 p-3">
-            {/* Presets (fill box only in 7a) */}
+            {/* Presets */}
             <div className="flex flex-wrap items-center gap-1.5" aria-label="Prompt presets">
               {CHAT_PRESETS.map((preset) => (
                 <button
@@ -253,7 +255,10 @@ export function ChatPage() {
                   type="button"
                   title={preset.description}
                   disabled={isRunning}
-                  onClick={() => setInput(preset.prompt)}
+                  onClick={() => {
+                    setInput(preset.prompt);
+                    textareaRef.current?.focus();
+                  }}
                   className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
                 >
                   {preset.label}
@@ -299,6 +304,7 @@ export function ChatPage() {
             {/* Input box */}
             <div className="rounded-md border border-slate-200 bg-white p-2 focus-within:border-blue-600">
               <textarea
+                ref={textareaRef}
                 aria-label="Prompt message"
                 rows={3}
                 value={input}
@@ -370,7 +376,11 @@ export function ChatPage() {
             activeTab === 'pipeline' ? 'flex flex-1 flex-col lg:flex-none' : 'hidden lg:flex lg:flex-col'
           )}
         >
-          <PipelinePanel run={selectedRun} />
+          <PipelinePanel
+            run={selectedRun}
+            llmMode={meta?.llmMode ?? null}
+            headerActions={<RecentRunsPopover />}
+          />
         </section>
       </div>
     </div>

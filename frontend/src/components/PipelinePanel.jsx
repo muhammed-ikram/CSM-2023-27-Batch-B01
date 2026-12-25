@@ -3,13 +3,20 @@ import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { PIPELINE_STAGES } from '../config/stages';
 import { formatClearanceName, formatCost, formatNumber } from '../lib/format';
 import { createInitialStages } from '../state/runReducer';
+import { PipelineHeaderStrip } from './PipelineHeaderStrip';
 import { StageCard } from './StageCard';
 import { AuthStageCard } from './stages/AuthStageCard';
+import { BuildPromptStageCard } from './stages/BuildPromptStageCard';
+import { DemaskStageCard } from './stages/DemaskStageCard';
 import { DetectStageCard } from './stages/DetectStageCard';
+import { GenerateStageCard } from './stages/GenerateStageCard';
 import { IntakeStageCard } from './stages/IntakeStageCard';
 import { MaskContextStageCard } from './stages/MaskContextStageCard';
 import { MaskStageCard } from './stages/MaskStageCard';
+import { OutputScanStageCard } from './stages/OutputScanStageCard';
+import { PersistStageCard } from './stages/PersistStageCard';
 import { RetrieveStageCard } from './stages/RetrieveStageCard';
+import { RouteStageCard } from './stages/RouteStageCard';
 import { Button } from './ui/Button';
 
 function summarizeStage(stageEntry) {
@@ -73,7 +80,7 @@ function summarizeStage(stageEntry) {
   }
 }
 
-export function PipelinePanel({ run }) {
+export function PipelinePanel({ run, llmMode = null, headerActions = null }) {
   const [expandedMap, setExpandedMap] = useState({});
 
   const stages = useMemo(
@@ -91,6 +98,22 @@ export function PipelinePanel({ run }) {
     typeof detectOutput?.originalPrompt === 'string'
       ? detectOutput.originalPrompt
       : run?.prompt || '';
+
+  const maskedAnswer =
+    typeof stageById.generate?.output?.maskedAnswer === 'string'
+      ? stageById.generate.output.maskedAnswer
+      : typeof run?.maskedResponse === 'string'
+        ? run.maskedResponse
+        : null;
+
+  const finalAnswer =
+    typeof stageById.demask?.output?.answer === 'string'
+      ? stageById.demask.output.answer
+      : typeof run?.result?.answer === 'string'
+        ? run.result.answer
+        : null;
+
+  const isReplay = Boolean(run?.isReplay);
 
   const isStageExpanded = (stageId, status) => {
     if (Object.prototype.hasOwnProperty.call(expandedMap, stageId)) {
@@ -134,6 +157,45 @@ export function PipelinePanel({ run }) {
             demoMode={Boolean(run?.demoMode)}
           />
         );
+      case 'route':
+        return <RouteStageCard output={entry.output} />;
+      case 'build_prompt':
+        return <BuildPromptStageCard output={entry.output} />;
+      case 'generate':
+        return <GenerateStageCard output={entry.output} />;
+      case 'output_scan':
+        return <OutputScanStageCard output={entry.output} />;
+      case 'demask': {
+        // In replay mode, prefer the viewer's freshly re-demasked counts if present
+        const demaskOutput =
+          isReplay && run?.viewerDemask
+            ? {
+                ...(entry.output || {}),
+                role: run.viewerDemask.role ?? entry.output?.role,
+                revealed: run.viewerDemask.revealed ?? entry.output?.revealed,
+                masked: run.viewerDemask.masked ?? entry.output?.masked,
+                redacted: run.viewerDemask.redacted ?? entry.output?.redacted,
+                unknown: run.viewerDemask.unknown ?? entry.output?.unknown,
+              }
+            : entry.output;
+        return (
+          <DemaskStageCard
+            output={demaskOutput}
+            maskedAnswer={maskedAnswer}
+            finalAnswer={finalAnswer}
+            isReplay={isReplay}
+            vaultExpired={Boolean(run?.vaultExpired)}
+          />
+        );
+      }
+      case 'persist':
+        return (
+          <PersistStageCard
+            output={entry.output}
+            traceSaved={run?.result?.traceSaved ?? entry.status === 'ok'}
+            isReplay={isReplay}
+          />
+        );
       default:
         return null;
     }
@@ -153,7 +215,8 @@ export function PipelinePanel({ run }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {headerActions}
           <Button variant="secondary" size="sm" onClick={expandAll}>
             <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
             Expand all
@@ -164,6 +227,8 @@ export function PipelinePanel({ run }) {
           </Button>
         </div>
       </div>
+
+      <PipelineHeaderStrip run={run} llmMode={llmMode} />
 
       <div className="flex-1 space-y-2 overflow-y-auto p-4">
         {PIPELINE_STAGES.map((def) => {
@@ -176,7 +241,6 @@ export function PipelinePanel({ run }) {
             durationMs: null,
           };
           const expanded = isStageExpanded(def.id, entry.status);
-          const isDetailedStage = def.index <= 6;
           const rawPayload =
             entry.status === 'pending'
               ? null
@@ -206,9 +270,8 @@ export function PipelinePanel({ run }) {
               }
               expanded={expanded}
               onToggleExpand={() => toggleStage(def.id, expanded)}
-              defaultRawOnly={!isDetailedStage}
             >
-              {isDetailedStage ? renderStageBody(def.id, entry) : null}
+              {renderStageBody(def.id, entry)}
             </StageCard>
           );
         })}

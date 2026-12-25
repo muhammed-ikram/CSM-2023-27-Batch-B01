@@ -120,7 +120,7 @@ export function StageCard({
         </button>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="font-mono text-xs text-slate-500">
+          <span className="font-mono text-xs tabular-nums text-slate-500">
             {formatDuration(durationMs)}
           </span>
           {!isPending && rawPayload !== null && !defaultRawOnly ? (
