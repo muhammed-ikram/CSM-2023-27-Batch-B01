@@ -15,6 +15,12 @@ const runBodySchema = z
   })
   .strict();
 
+const bulkDeleteRunsSchema = z
+  .object({
+    runIds: z.array(z.string().trim().min(1).max(128)).min(1).max(100),
+  })
+  .strict();
+
 function initSse(res, heartbeatMs) {
   res.status(200);
   res.setHeader('Content-Type', 'text/event-stream');
@@ -169,6 +175,39 @@ export function createAdminRedteamRouter(options = {}) {
           error: { code: err.code, message: err.message, requestId: req.id },
         });
       }
+      return next(err);
+    }
+  });
+
+  router.delete('/runs/:runId', async (req, res, next) => {
+    try {
+      const result = await service.deleteRun(req.params.runId, { actorId: req.user.id });
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof RedteamError) {
+        return res.status(err.statusCode).json({
+          error: { code: err.code, message: err.message, requestId: req.id },
+        });
+      }
+      return next(err);
+    }
+  });
+
+  router.post('/runs/delete', async (req, res, next) => {
+    try {
+      const parsed = bulkDeleteRunsSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Provide a non-empty runIds array (max 100).',
+            requestId: req.id,
+          },
+        });
+      }
+      const result = await service.deleteRuns(parsed.data.runIds, { actorId: req.user.id });
+      return res.status(200).json(result);
+    } catch (err) {
       return next(err);
     }
   });

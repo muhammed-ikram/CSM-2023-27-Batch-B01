@@ -418,10 +418,47 @@ export function createRedteamService(options = {}) {
     return doc;
   }
 
+  /**
+   * Delete one stored red-team run by runId.
+   * @param {string} runId
+   * @param {{ actorId: string }} context
+   */
+  async function deleteRun(runId, { actorId }) {
+    const res = await RedteamRun.deleteOne({ runId });
+    if (!res.deletedCount) {
+      throw new RedteamError(404, 'RUN_NOT_FOUND', `Red-team run "${runId}" not found.`);
+    }
+    await audit({
+      actorId: String(actorId),
+      action: 'redteam.delete',
+      meta: { runId, count: 1 },
+    });
+    return { deleted: true, deletedCount: 1 };
+  }
+
+  /**
+   * Delete multiple stored red-team runs by runId.
+   * @param {string[]} runIds
+   * @param {{ actorId: string }} context
+   */
+  async function deleteRuns(runIds, { actorId }) {
+    const unique = Array.from(new Set(runIds));
+    const res = await RedteamRun.deleteMany({ runId: { $in: unique } });
+    const deletedCount = res.deletedCount ?? 0;
+    await audit({
+      actorId: String(actorId),
+      action: 'redteam.delete',
+      meta: { count: deletedCount },
+    });
+    return { deleted: true, deletedCount };
+  }
+
   return {
     isBusy,
     runRedteam,
     listRuns,
     getRun,
+    deleteRun,
+    deleteRuns,
   };
 }

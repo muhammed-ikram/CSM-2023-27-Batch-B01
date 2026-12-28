@@ -126,7 +126,7 @@ describe('Routing, sensitivity, escalation, and cost', () => {
       expect(res.attempts).toHaveLength(2);
     }
 
-    // Forced request NEVER leaves small
+    // Forced request NEVER leaves small (errors still fail cleanly)
     const forcedFail = await runWithEscalation({
       decision: { tier: 'small', sensitivity: { forced: true } },
       messages,
@@ -138,6 +138,21 @@ describe('Routing, sensitivity, escalation, and cost', () => {
     expect(forcedFail.failed).toBe(true);
     expect(forcedFail.finalTier).toBe('small');
     expect(forcedFail.attempts).toHaveLength(1);
+
+    // Forced request accepts valid non-empty short/refusal answers at the small ceiling
+    const forcedShort = await runWithEscalation({
+      decision: { tier: 'small', sensitivity: { forced: true } },
+      messages,
+      getAdapterImpl: (tier) =>
+        tier === 'small'
+          ? createMockLlmAdapter('small', { fixedResponse: 'No.' })
+          : createMockLlmAdapter(tier),
+    });
+    expect(forcedShort.failed).toBe(false);
+    expect(forcedShort.escalated).toBe(false);
+    expect(forcedShort.finalTier).toBe('small');
+    expect(forcedShort.response.text).toBe('No.');
+    expect(forcedShort.attempts).toHaveLength(1);
 
     // Large failure has nowhere to escalate
     const largeFail = await runWithEscalation({

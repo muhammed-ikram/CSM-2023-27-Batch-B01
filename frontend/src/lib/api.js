@@ -349,6 +349,19 @@ export function getRedteamRun(runId) {
   });
 }
 
+export function deleteRedteamRun(runId) {
+  return apiRequest(`/api/admin/redteam/runs/${encodeURIComponent(runId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export function deleteRedteamRuns(runIds) {
+  return apiRequest('/api/admin/redteam/runs/delete', {
+    method: 'POST',
+    body: JSON.stringify({ runIds }),
+  });
+}
+
 /**
  * Stream POST /api/admin/redteam/run over SSE using fetch + ReadableStream.
  * @param {{

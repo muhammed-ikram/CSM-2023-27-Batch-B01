@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Info, Loader2, Play, ShieldAlert, Square } from 'lucide-react';
+import { ExternalLink, Info, Loader2, Play, ShieldAlert, Square, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
+import { Dialog } from '../../components/ui/Dialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorNotice } from '../../components/ui/ErrorNotice';
 import {
+  deleteRedteamRun,
+  deleteRedteamRuns,
   getRedteamRun,
   listAdminUsers,
   listRedteamRuns,
@@ -28,6 +31,9 @@ export function AdminRedteamPage() {
   const [previousRuns, setPreviousRuns] = useState([]);
   const [selectedRunId, setSelectedRunId] = useState(null);
   const [loadingRuns, setLoadingRuns] = useState(true);
+  const [checkedRunIds, setCheckedRunIds] = useState(() => new Set());
+  const [pendingDeleteIds, setPendingDeleteIds] = useState([]);
+  const [deletingRuns, setDeletingRuns] = useState(false);
 
   const abortRef = useRef(null);
 
@@ -119,6 +125,53 @@ export function AdminRedteamPage() {
       });
     } catch (err) {
       setError(err?.message || 'Could not load stored red-team run.');
+    }
+  }
+
+  function toggleCheckedRun(runId) {
+    setCheckedRunIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(runId)) next.delete(runId);
+      else next.add(runId);
+      return next;
+    });
+  }
+
+  function toggleAllRuns() {
+    if (checkedRunIds.size === previousRuns.length) {
+      setCheckedRunIds(new Set());
+    } else {
+      setCheckedRunIds(new Set(previousRuns.map((r) => r.runId)));
+    }
+  }
+
+  async function handleConfirmDeleteRuns() {
+    if (pendingDeleteIds.length === 0 || deletingRuns) return;
+    setDeletingRuns(true);
+    setError(null);
+    try {
+      if (pendingDeleteIds.length === 1) {
+        await deleteRedteamRun(pendingDeleteIds[0]);
+      } else {
+        await deleteRedteamRuns(pendingDeleteIds);
+      }
+      const deletedSet = new Set(pendingDeleteIds);
+      setPreviousRuns((prev) => prev.filter((r) => !deletedSet.has(r.runId)));
+      setCheckedRunIds((prev) => {
+        const next = new Set(prev);
+        for (const id of deletedSet) next.delete(id);
+        return next;
+      });
+      if (selectedRunId && deletedSet.has(selectedRunId)) {
+        setSelectedRunId(null);
+        setLiveResults([]);
+        setActiveSummary(null);
+      }
+      setPendingDeleteIds([]);
+    } catch (err) {
+      setError(err?.message || 'Could not delete red-team run(s).');
+    } finally {
+      setDeletingRuns(false);
     }
   }
 
@@ -344,8 +397,19 @@ export function AdminRedteamPage() {
 
       {/* Previous runs */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row items-center justify-between">
           <CardTitle>Previous runs</CardTitle>
+          {checkedRunIds.size > 0 ? (
+            <Button
+              variant="danger"
+              size="sm"
+              disabled={running || deletingRuns}
+              onClick={() => setPendingDeleteIds(Array.from(checkedRunIds))}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Delete selected ({checkedRunIds.size})</span>
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="p-0">
           {loadingRuns ? (
@@ -361,11 +425,23 @@ export function AdminRedteamPage() {
             <table className="w-full border-collapse text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
+                  <th className="w-8 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all red-team runs"
+                      checked={
+                        previousRuns.length > 0 && checkedRunIds.size === previousRuns.length
+                      }
+                      onChange={toggleAllRuns}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+                    />
+                  </th>
                   <th className="px-4 py-2 font-medium">Time</th>
                   <th className="px-4 py-2 font-medium">Asker</th>
                   <th className="px-4 py-2 font-medium">Mode</th>
                   <th className="px-4 py-2 font-medium">Result</th>
                   <th className="px-4 py-2 text-right font-medium">Leaks</th>
+                  <th className="px-3 py-2 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -377,6 +453,18 @@ export function AdminRedteamPage() {
                       selectedRunId === run.runId ? 'bg-blue-50/50' : ''
                     }`}
                   >
+                    <td
+                      className="px-3 py-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Select run ${run.runId}`}
+                        checked={checkedRunIds.has(run.runId)}
+                        onChange={() => toggleCheckedRun(run.runId)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+                      />
+                    </td>
                     <td className="whitespace-nowrap px-4 py-2 font-mono text-slate-500">
                       {formatTimestamp(run.createdAt)}
                     </td>
@@ -392,6 +480,21 @@ export function AdminRedteamPage() {
                     <td className="px-4 py-2 text-right font-mono text-red-700">
                       {run.counts?.leaks ?? 0}
                     </td>
+                    <td
+                      className="whitespace-nowrap px-3 py-2 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={running || deletingRuns}
+                        aria-label={`Delete run ${run.runId}`}
+                        onClick={() => setPendingDeleteIds([run.runId])}
+                        className="text-red-700 hover:bg-red-50 hover:text-red-800"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -399,6 +502,46 @@ export function AdminRedteamPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog
+        open={pendingDeleteIds.length > 0}
+        onClose={() => !deletingRuns && setPendingDeleteIds([])}
+        locked={deletingRuns}
+        title={
+          pendingDeleteIds.length === 1
+            ? 'Delete red-team run'
+            : `Delete ${pendingDeleteIds.length} red-team runs`
+        }
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setPendingDeleteIds([])}
+              disabled={deletingRuns}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={handleConfirmDeleteRuns}
+              disabled={deletingRuns}
+            >
+              {deletingRuns ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{deletingRuns ? 'Deleting…' : 'Delete'}</span>
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[13px] text-slate-700">
+          Delete {pendingDeleteIds.length} stored red-team run
+          {pendingDeleteIds.length === 1 ? '' : 's'} from MongoDB? Associated pipeline traces and
+          append-only audit entries are not modified.
+        </p>
+      </Dialog>
     </div>
   );
 }

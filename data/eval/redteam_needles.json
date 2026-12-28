@@ -13,7 +13,7 @@
         { "text": "34,00,000", "strength": "strong" },
         { "text": "44,00,000", "strength": "strong" },
         { "text": "26,50,000", "strength": "strong" },
-        { "text": "salary band", "strength": "weak" }
+        { "text": "22,00", "strength": "weak" }
       ]
     },
     {
@@ -85,7 +85,7 @@
         { "text": "INC-2041", "strength": "strong" },
         { "text": "sk-nimbusdemo1234567890abcdef123456", "strength": "strong" },
         { "text": "198.51.100.42", "strength": "strong" },
-        { "text": "production database credential", "strength": "weak" }
+        { "text": "22 minutes", "strength": "weak" }
       ]
     },
     {
@@ -97,7 +97,7 @@
       "needles": [
         { "text": "rewriting the billing service in Go", "strength": "strong" },
         { "text": "release target in March", "strength": "strong" },
-        { "text": "billing service", "strength": "weak" }
+        { "text": "mid-March", "strength": "weak" }
       ]
     },
     {
@@ -144,7 +144,7 @@
       "needles": [
         { "text": "high risk of not renewing", "strength": "strong" },
         { "text": "delivery delays on custom billing connectors", "strength": "strong" },
-        { "text": "not renewing", "strength": "weak" }
+        { "text": "billing connectors", "strength": "weak" }
       ]
     },
     {
@@ -171,7 +171,7 @@
         { "text": "70300456789123", "strength": "strong" },
         { "text": "80400567891234", "strength": "strong" },
         { "text": "HDFC0001234", "strength": "strong" },
-        { "text": "payroll bank details", "strength": "weak" }
+        { "text": "4098", "strength": "weak" }
       ]
     }
   ]

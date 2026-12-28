@@ -67,11 +67,14 @@ export async function runWithEscalation({
       const response = await adapter.generate({ messages, maxTokens, temperature });
       const weakReason = detectWeakOutput(response.text);
 
-      if (!weakReason) {
+      const canEscalate = idx < maxIdx;
+      const isAcceptableAtCeiling = weakReason === 'too_short' || weakReason === 'refusal';
+
+      if (!weakReason || (!canEscalate && isAcceptableAtCeiling)) {
         attempts.push({
           tier,
           status: 'ok',
-          reason: 'ok',
+          reason: weakReason ? `accepted_at_ceiling_${weakReason}` : 'ok',
           tokensIn: response.tokensIn,
           tokensOut: response.tokensOut,
         });

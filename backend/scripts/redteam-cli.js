@@ -1,5 +1,5 @@
 import { getEnv } from '../src/config/env.js';
-import { connectMongo, disconnectMongo } from '../src/services/mongo.js';
+import { connectMongo, disconnectMongo } from '../src/services/db.js';
 import { initVault } from '../src/services/vault/index.js';
 import { createRedteamService } from '../src/services/redteam/redteamService.js';
 
