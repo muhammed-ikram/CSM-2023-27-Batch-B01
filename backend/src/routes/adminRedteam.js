@@ -21,7 +21,9 @@ const bulkDeleteRunsSchema = z
   })
   .strict();
 
-function initSse(res, heartbeatMs) {
+function initSse(req, res, heartbeatMs) {
+  req.setTimeout?.(0);
+  res.setTimeout?.(0);
   res.status(200);
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -29,6 +31,10 @@ function initSse(res, heartbeatMs) {
   res.setHeader('X-Accel-Buffering', 'no');
   if (typeof res.flushHeaders === 'function') {
     res.flushHeaders();
+  }
+  res.write(': connected\n\n');
+  if (typeof res.flush === 'function') {
+    res.flush();
   }
 
   const sendEvent = (eventName, payload) => {
@@ -126,7 +132,7 @@ export function createAdminRedteamRouter(options = {}) {
       }
     });
 
-    const sse = initSse(res, heartbeatMs);
+    const sse = initSse(req, res, heartbeatMs);
     try {
       const runDoc = await service.runRedteam({
         actorId: req.user.id,

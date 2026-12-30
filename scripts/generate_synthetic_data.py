@@ -399,8 +399,8 @@ Nimbus publishes general leave entitlements in the public leave policy and maint
         ),
         [
             [
-                "CONFIDENTIAL — HR COMPENSATION COMMITTEE",
-                "Prepared by Kavita Rao (kavita.rao@nimbus.example, +91 98765 43210) for FY26 annual compensation planning. "
+                "NIMBUS TECH SOLUTIONS — CONFIDENTIAL HR COMPENSATION COMMITTEE",
+                "Prepared by Kavita Rao (kavita.rao@nimbus.example, +91 98765 43210) for Nimbus Tech Solutions FY26 annual compensation planning. "
                 "This document is strictly restricted to HR managers and executive leadership.",
                 FACTS["F01"]["text"],
                 "Staff Software Engineer salary band: INR 34,00,000 to 44,00,000 per annum. "

@@ -445,6 +445,12 @@ export async function streamRedteamRun({ asker, mode, signal, onResult, onSummar
     const remainder = decoder.decode();
     if (remainder) parser.feed(remainder);
     parser.end();
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new ApiError(
+      'Stream connection dropped before the red-team run finished. Check that the backend, sidecar, and Ollama are still running and try again.',
+      { status: 0, code: 'STREAM_DROPPED', isNetworkError: true }
+    );
   } finally {
     reader.releaseLock();
   }
